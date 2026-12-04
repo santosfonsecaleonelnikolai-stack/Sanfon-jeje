@@ -36,7 +36,7 @@ La calculadora ya no guarda nada en el navegador de cada quien. Ahora todo vive 
 | `vendor/` | Las librerías que usa la página (Supabase y PDF), para no depender de otros sitios | Sí, la carpeta completa |
 | `supabase/01-esquema.sql` | Crea las tablas, las reglas de acceso y el historial | **No**: se pega en Supabase |
 | `supabase/02-datos.sql` | Tus 151 materias primas y 149 fórmulas | **No**: se pega en Supabase y luego guárdalo en un lugar privado |
-| `local/` | Lo que cambia en la versión para una sola computadora (ve el final de esta guía) | No |
+| `local/` | Arma la versión para una sola computadora (ve el final de esta guía) | No |
 
 `02-datos.sql` trae **todas tus fórmulas**. No lo subas al hosting ni a un repositorio público.
 (Por eso no está guardado en el repositorio de GitHub; se entrega por separado.)
@@ -180,23 +180,28 @@ Necesita **Microsoft Edge o Google Chrome** (son los que dejan a una página gua
 navegador lo avisa. La primera vez pide elegir la carpeta `datos` y dar permiso; después, a veces pide permiso otra vez
 con un clic.
 
-**Cómo se arma la carpeta** (el paquete ya armado se entrega por separado, porque lleva tus fórmulas):
+**Cómo se arma** (el paquete ya armado se entrega por separado, porque lleva tus fórmulas):
+
+```
+python3 local/armar-paquete.py RUTA/datos-iniciales.js
+```
+
+Deja `calculadora-sanfon.zip` con esto adentro:
 
 ```
 calculadora-sanfon/
-  Abrir calculadora.bat     ← de local/
+  Calculadora SANFON.html   ← index.html con todo adentro: modo local, librerías de PDF y fórmulas del libro
   LEEME - Cómo usar.txt     ← de local/ (instrucciones paso a paso)
-  config.js                 ← el de local/ (dice modo: 'local'), NO el de esta carpeta
-  index.html                ← el mismo de esta carpeta
-  vendor/                   ← la misma de esta carpeta
-  datos-iniciales.js        ← tus fórmulas del libro, para la primera vez (privado)
   datos/                    ← aquí se guarda todo (empieza vacía)
 ```
+
+Va todo dentro de un solo `.html` a propósito: sin archivos `.js` ni `.bat`, Gmail deja mandar el .zip, Windows no
+muestra avisos de seguridad y la persona solo tiene que abrir un archivo.
 
 `datos-iniciales.js` define `window.SANFON_INICIALES = { materias: [...], formulas: [...] }` con lo mismo que
 `supabase/02-datos.sql`. Si la carpeta `datos` está vacía y no hay copia ni respaldos, empieza con eso.
 
-**Para actualizar** la calculadora se reemplazan solo `index.html` y `vendor/`. La carpeta `datos` nunca se toca.
+**Para actualizar** la calculadora se reemplaza solo `Calculadora SANFON.html`. La carpeta `datos` nunca se toca.
 
 **Pasar de la versión local a la de en línea (o al revés)** más adelante: los datos tienen la misma forma en las dos
 (materias, fórmulas e historial), así que se pueden pasar, pero hace falta un paso de conversión que todavía no está hecho.

@@ -2426,6 +2426,8 @@ function iniciarApp(ctx) {
   const FORMATO = 'sanfon-calculadora-local', FORMATO_RESP = 'sanfon-respaldo';
   const DIAS_RESPALDO = 90, MAX_HISTORIAL = 5000;
   const LOCAL_ESC = 'sanfon-calculadora-v2:local'; // la copia del escenario que guarda la calculadora en el navegador
+  // Cómo se llama este archivo, como lo ve la persona en su carpeta (Windows esconde el «.html»).
+  const ARCHIVO = (() => { let n = ''; try { n = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch (e) { /* tal cual */ } return n.replace(/\.html?$/i, '') || 'index'; })();
 
   let carpeta = null, guardada = null, db = null, esc0 = null, detenido = '', iniciada = false;
   const marcas = {}; // fecha de modificación de cada archivo justo después de que esta ventana lo escribió
@@ -2705,8 +2707,8 @@ function iniciarApp(ctx) {
     let h = '';
     const aviso = texto ? `<p class="entrada-msg ${extra.bien ? 'bien' : 'mal'}" role="alert">${esc(texto)}</p>` : '';
     if (modo === 'cargando') h = `<p class="cargando"><span class="giro" aria-hidden="true"></span>${esc(texto || 'Cargando…')}</p>`;
-    else if (modo === 'navegador') h = '<h2>Ábrela con Chrome o Edge</h2><p class="ayuda">Esta calculadora guarda tus datos en una carpeta de tu computadora, y eso solo lo pueden hacer <b>Google Chrome</b> y <b>Microsoft Edge</b>.</p><p class="ayuda">Cierra esta ventana. Luego, en la carpeta de la calculadora, dale clic derecho a <b>index.html</b> → <b>Abrir con</b> → <b>Microsoft Edge</b> (o Google Chrome).</p>';
-    else if (modo === 'zip') h = '<h2>Primero descomprímela</h2><p class="ayuda">Abriste la calculadora desde adentro del archivo .zip. Así, Windows la pone en una carpeta temporal que se borra sola.</p><p class="ayuda">Cierra esta ventana, dale clic derecho al .zip → <b>Extraer todo…</b>, mueve la carpeta que sale a <b>Documentos</b> y abre ahí <b>index.html</b>.</p>';
+    else if (modo === 'navegador') h = `<h2>Ábrela con Chrome o Edge</h2><p class="ayuda">Esta calculadora guarda tus datos en una carpeta de tu computadora, y eso solo lo pueden hacer <b>Google Chrome</b> y <b>Microsoft Edge</b>.</p><p class="ayuda">Cierra esta ventana. Luego, en la carpeta de la calculadora, dale clic derecho a <b>${esc(ARCHIVO)}</b> → <b>Abrir con</b> → <b>Microsoft Edge</b> (o Google Chrome).</p>`;
+    else if (modo === 'zip') h = `<h2>Primero descomprímela</h2><p class="ayuda">Abriste la calculadora desde adentro del archivo .zip. Así, Windows la pone en una carpeta temporal que se borra sola.</p><p class="ayuda">Cierra esta ventana, dale clic derecho al .zip → <b>Extraer todo…</b>, mueve la carpeta que sale a <b>Documentos</b> y abre ahí <b>${esc(ARCHIVO)}</b>.</p>`;
     else if (modo === 'otra') h = '<h2>Ya está abierta</h2><p class="ayuda">La calculadora ya está abierta en otra ventana o pestaña. Usa esa, para que los cambios no se pisen.</p><div class="pie-botones"><button type="button" class="boton" data-ir="recargar">Ya la cerré: abrir aquí</button></div>';
     else if (modo === 'bienvenida') h = `<h2>¿Dónde guardo tus datos?</h2>${aviso}<p class="ayuda">La calculadora guarda todo (fórmulas, precios, cambios y respaldos) en una carpeta de esta computadora. Elige la carpeta <b>datos</b> que viene junto a la calculadora.</p><p class="ayuda">Si esa carpeta está dentro de OneDrive o Google Drive, además tendrás una copia en la nube.</p><button type="button" class="boton" data-ir="elegir">Elegir la carpeta</button><p class="chico">El navegador te va a preguntar si dejas que la página vea y edite esa carpeta: dile que sí.</p>`;
     else if (modo === 'permiso') h = `<h2>Abrir la calculadora</h2>${aviso}<p class="ayuda">Tus datos están en la carpeta <b>${esc(guardada ? guardada.name : '')}</b>. El navegador te va a pedir permiso para usarla: toca <b>Permitir</b> (si te deja elegir, «Permitir siempre»).</p><button type="button" class="boton" data-ir="permitir">Abrir</button><div class="entrada-ligas"><button type="button" class="enlace" data-ir="elegir">Usar otra carpeta</button></div>`;
@@ -2773,7 +2775,7 @@ function iniciarApp(ctx) {
   }
   async function empezarConLibro() {
     const base = await basesIniciales();
-    if (!base) { pantalla('error', 'No encontré el archivo «datos-iniciales.js» con las fórmulas del libro. Ponlo junto a index.html y vuelve a intentar, o empieza con un respaldo.'); return; }
+    if (!base) { pantalla('error', 'No encontré el archivo «datos-iniciales.js» con las fórmulas del libro. Ponlo junto a la calculadora y vuelve a intentar, o empieza con un respaldo.'); return; }
     await ponerDatos(base, null, `Empezaste con las fórmulas del libro. Todo se guarda en la carpeta «${carpeta.name}».`);
   }
   function iniciar(aviso) {

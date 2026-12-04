@@ -5,3 +5,6 @@ supabase/02-datos.sql
 # Las fórmulas del libro para la versión de una sola computadora, y los datos que guarda: tampoco se suben.
 datos-iniciales.js
 local/datos/
+
+# El paquete armado (lleva las fórmulas adentro).
+calculadora-sanfon.zip
