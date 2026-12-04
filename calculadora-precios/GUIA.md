@@ -22,6 +22,9 @@ La calculadora ya no guarda nada en el navegador de cada quien. Ahora todo vive 
 > La **primera cuenta** que se crea queda como administrador. Créala tú, en cuanto termines el paso 2,
 > antes de pasarle la dirección a nadie.
 
+> **¿Solo la vas a usar en una computadora?** Hay una versión que no necesita Supabase, ni internet, ni cuentas:
+> ve [la versión para una sola computadora](#versión-para-una-sola-computadora), al final de esta guía.
+
 ---
 
 ## Lo que hay en esta carpeta
@@ -33,6 +36,7 @@ La calculadora ya no guarda nada en el navegador de cada quien. Ahora todo vive 
 | `vendor/` | Las librerías que usa la página (Supabase y PDF), para no depender de otros sitios | Sí, la carpeta completa |
 | `supabase/01-esquema.sql` | Crea las tablas, las reglas de acceso y el historial | **No**: se pega en Supabase |
 | `supabase/02-datos.sql` | Tus 151 materias primas y 149 fórmulas | **No**: se pega en Supabase y luego guárdalo en un lugar privado |
+| `local/` | Lo que cambia en la versión para una sola computadora (ve el final de esta guía) | No |
 
 `02-datos.sql` trae **todas tus fórmulas**. No lo subas al hosting ni a un repositorio público.
 (Por eso no está guardado en el repositorio de GitHub; se entrega por separado.)
@@ -149,3 +153,53 @@ Users**, borra esa cuenta; la persona la crea de nuevo y tú le vuelves a dar su
 
 **El enlace viejo de Claude.** Cuando la nueva esté funcionando, deja de compartir el artifact anterior
 de la calculadora (ahí las fórmulas se ven sin cuenta).
+
+---
+
+## Versión para una sola computadora
+
+Es **la misma calculadora**, pero en vez de Supabase guarda todo en una carpeta `datos` de la computadora.
+No necesita internet, ni cuentas, ni hosting, ni pagar nada. Sirve cuando la usa una persona en una sola computadora.
+
+Cómo guarda para no perder nada:
+
+- Cada cambio se escribe en el momento en `datos/sanfon-datos.json` (fórmulas, materias primas, precios e historial)
+  y `datos/sanfon-escenario.json` (dólar, precios que estás probando, precios de venta). El archivo se reemplaza
+  completo o no se toca: nunca queda a medias. Si no se pudo escribir (disco lleno, carpeta movida), el cambio
+  se deshace en la pantalla y se avisa.
+- Cada día que se usa guarda una copia en `datos/respaldos/` (se quedan 90 días), y antes de regresar a un respaldo
+  guarda lo de ese momento aparte.
+- El navegador guarda otra copia. Si la carpeta aparece vacía, la calculadora ofrece recuperarla.
+- Solo deja escribir en una ventana a la vez, y si el archivo cambió por fuera (otra computadora, OneDrive),
+  deja de guardar y pide recargar en vez de pisarlo.
+- Igual que en línea: historial por fórmula, la original del libro siempre se puede recuperar, y lo borrado se recupera.
+- El botón **Datos y respaldos** baja todas las fórmulas en PDF o un respaldo completo (`.json`), regresa a un respaldo
+  de otro día o carga uno desde un archivo. Los PDFs se hacen ahí mismo, sin internet.
+
+Necesita **Microsoft Edge o Google Chrome** (son los que dejan a una página guardar en una carpeta); con otro
+navegador lo avisa. La primera vez pide elegir la carpeta `datos` y dar permiso; después, a veces pide permiso otra vez
+con un clic.
+
+**Cómo se arma la carpeta** (el paquete ya armado se entrega por separado, porque lleva tus fórmulas):
+
+```
+calculadora-sanfon/
+  Abrir calculadora.bat     ← de local/
+  LEEME - Cómo usar.txt     ← de local/ (instrucciones paso a paso)
+  config.js                 ← el de local/ (dice modo: 'local'), NO el de esta carpeta
+  index.html                ← el mismo de esta carpeta
+  vendor/                   ← la misma de esta carpeta
+  datos-iniciales.js        ← tus fórmulas del libro, para la primera vez (privado)
+  datos/                    ← aquí se guarda todo (empieza vacía)
+```
+
+`datos-iniciales.js` define `window.SANFON_INICIALES = { materias: [...], formulas: [...] }` con lo mismo que
+`supabase/02-datos.sql`. Si la carpeta `datos` está vacía y no hay copia ni respaldos, empieza con eso.
+
+**Para actualizar** la calculadora se reemplazan solo `index.html` y `vendor/`. La carpeta `datos` nunca se toca.
+
+**Pasar de la versión local a la de en línea (o al revés)** más adelante: los datos tienen la misma forma en las dos
+(materias, fórmulas e historial), así que se pueden pasar, pero hace falta un paso de conversión que todavía no está hecho.
+
+**Respaldo fuera de la computadora:** de vez en cuando, **Datos y respaldos → Un respaldo de todo**, y guarda ese
+archivo en una USB o en el correo. O pon la carpeta dentro de OneDrive para tener copia en la nube.

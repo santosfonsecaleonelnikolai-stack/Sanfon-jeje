@@ -436,6 +436,22 @@ select, textarea { font: inherit; color: inherit; }
 .agregar summary { cursor: pointer; font-weight: 700; color: var(--marca); }
 .agregar form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); align-items: end; gap: 10px; margin-top: 12px; }
 .agregar .campo-ancho { grid-column: 1 / -1; }
+.tarjeta-entrada .pie-botones { display: grid; gap: 8px; }
+.tarjeta-entrada .pie-botones .boton-claro { width: 100%; padding: 12px 18px; }
+.opciones-origen { display: grid; gap: 10px; }
+.opciones-origen button { display: grid; gap: 2px; width: 100%; text-align: left; padding: 12px 16px; }
+.opciones-origen small { font-size: 13px; font-weight: 500; opacity: .85; }
+.aviso-local { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px max(18px, env(safe-area-inset-left, 0px)); background: #fbe8e2; color: #8a2a12; border-bottom: 2px solid #b8361b; }
+.aviso-local[popover] { position: fixed; inset: 0 0 auto 0; margin: 0; width: 100%; max-width: none; border: 0; border-bottom: 2px solid #b8361b; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .45); }
+.aviso-local p { margin: 0; flex: 1 1 320px; font-weight: 600; }
+.respaldos { display: grid; gap: 12px; }
+.respaldos h3 { font-size: 16px; margin-top: 6px; }
+.respaldos p { margin: 0; }
+.lista-respaldos { list-style: none; margin: 0; padding: 0; display: grid; }
+.lista-respaldos li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--linea); }
+.lista-respaldos li span::first-letter { text-transform: uppercase; }
+.confirmar-resp { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: var(--etiqueta-suave); }
+.acciones-formulas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .oficializar { display: grid; gap: 8px; border-radius: 12px; padding: 12px; background: var(--etiqueta-suave); }
 .oficializar p { margin: 0; font-size: 14px; }
 
@@ -553,6 +569,7 @@ select, textarea { font: inherit; color: inherit; }
     <section class="bloque" aria-labelledby="t-formulas">
       <h2 id="t-formulas">Las fórmulas de tus <span data-cuantos>149</span> productos</h2>
       <p class="ayuda">Toca un producto para ver su hoja de fórmula: qué lleva, cuánto de cada cosa y cuánto cuesta hacerlo. Si algo no cuadra con tu libro, ahí mismo la puedes corregir.</p>
+      <div class="acciones-formulas"><button class="boton-claro" type="button" id="pdf-formulas" data-formulario>Descargar todas las fórmulas en PDF</button></div>
       <details class="agregar" id="agregar-formula" hidden>
         <summary>+ Nueva fórmula</summary>
         <form id="f-formula" autocomplete="off">
@@ -719,6 +736,7 @@ const Calculo = (() => {
 function mensajeDeError(e, porOmision) {
   const code = String((e && (e.code || e.error_code)) || '');
   const msg = String((e && (e.message || e.msg || e.error_description)) || '');
+  if (code === 'local') return msg || porOmision || 'No se pudo guardar en la carpeta de tus datos.';
   if (/failed to fetch|networkerror|load failed|network request failed/i.test(msg)) return 'No hay conexión con la base de datos. Revisa tu internet y vuelve a intentarlo.';
   if (code === 'invalid_credentials' || /invalid login credentials/i.test(msg)) return 'El correo o la contraseña no coinciden.';
   if (code === 'email_not_confirmed' || /email not confirmed/i.test(msg)) return 'Todavía no confirmas tu correo. Abre el mensaje que te mandamos (revisa también «spam») y luego entra.';
@@ -744,6 +762,8 @@ function iniciarApp(ctx) {
   const app = document.getElementById('app');
   const sb = ctx.sb, uid = ctx.usuario.id, rol = ctx.perfil.rol;
   const puedeEditar = rol === 'editor' || rol === 'admin', esAdmin = rol === 'admin';
+  // Modo local: una sola computadora, sin cuentas; los datos viven en una carpeta (ver el script «Modo local»).
+  const local = ctx.local || null, PT = local ? '' : ' para todos';
   // Los datos, con la misma forma que siempre usó la calculadora:
   //   D.mp[i] = [nombre, grupo, unidad, precio de hoy (o null), liga: índice de la materia cuyo precio sigue, o −1]
   //   D.pr[i] = [nombre, familia, rinde, [[índice de la materia o −1, cantidad por lote], ...]]
@@ -853,7 +873,7 @@ function iniciarApp(ctx) {
     nubeComo = como;
     const el = document.getElementById('nube'); if (!el) return;
     el.className = 'nube' + (como === 'guardando' ? ' guardando' : como === 'mal' ? ' mal' : '');
-    el.textContent = como === 'guardando' ? 'Guardando…' : como === 'mal' ? 'Sin conexión: se guarda al volver' : 'Guardado en tu cuenta';
+    el.textContent = como === 'guardando' ? 'Guardando…' : como === 'mal' ? (local ? 'No se pudo guardar: revisa la carpeta' : 'Sin conexión: se guarda al volver') : (local ? 'Guardado en la carpeta' : 'Guardado en tu cuenta');
   }
   async function subirEscenario() {
     clearTimeout(nubeTimer);
@@ -1253,7 +1273,7 @@ function iniciarApp(ctx) {
       const det = detalle(rinde, fs);
       const acc = porGrupo(det);
       const li = document.createElement('li');
-      const sello = bo ? `<span class="sello sello-borrada">Borrada ${borradaTodos(i) ? 'para todos' : 'solo para ti'}</span>`
+      const sello = bo ? `<span class="sello sello-borrada">Borrada${borradaTodos(i) ? PT : ' solo para ti'}</span>`
         : (estado.locales[i] ? '<span class="sello">Cambiada solo para ti</span>' : D.ed[i] ? '<span class="sello">Corregida</span>' : D.libro[i] ? '' : '<span class="sello">Nueva</span>') + (estado.fuera[i] ? '<span class="sello sello-pdf">No sale en el PDF</span>' : '');
       const meta = fs.length ? `<span>${fs.length} ${fs.length === 1 ? 'ingrediente' : 'ingredientes'}</span><span>rinde ${esc(cant(rinde))}</span>${det.kgH !== null && det.loteH > 0 ? `<span>${esc(pesos(det.kgH))} por kg o L</span>` : ''}` : '<span>El libro no trae su fórmula</span>';
       li.innerHTML = `<button type="button" class="ficha"><span class="familia">${esc(familia)}</span><span class="ficha-nombre">${esc(nombre)}</span>${sello}${barraHTML(acc, 'costo', det.loteH)}<span class="ficha-meta">${meta}</span>${ing ? `<span class="ficha-lleva">Lleva <b>${esc(D.mp[ing[0]][0])}</b>: ${esc(cant(ing[1]))} ${uCorta(ing[0])} por lote</span>` : ''}<span class="ficha-abrir"><i aria-hidden="true">→</i>Ver fórmula</span></button>`;
@@ -1315,7 +1335,7 @@ function iniciarApp(ctx) {
     const sello = $('#hoja-sello');
     const ed = D.ed[i], loc = estado.locales[i], bo = D.bo[i] || estado.borradas[i];
     sello.hidden = !(ed || loc || bo) || hoja.modo === 'libro';
-    sello.textContent = bo ? `Borrada ${D.bo[i] ? 'para todos' : 'solo para ti'} el ${fechaBonita(bo.fecha)}` : loc ? `Cambiada solo para ti el ${fechaBonita(loc.fecha)}` : ed ? `Corregida el ${fechaBonita(ed.fecha)}${D.quien[i] ? ' por ' + D.quien[i] : ''}` : '';
+    sello.textContent = bo ? `Borrada${D.bo[i] ? PT : ' solo para ti'} el ${fechaBonita(bo.fecha)}` : loc ? `Cambiada solo para ti el ${fechaBonita(loc.fecha)}` : ed ? `Corregida el ${fechaBonita(ed.fecha)}${D.quien[i] ? ' por ' + D.quien[i] : ''}` : '';
     pintarCuerpo(); pintarPie();
   }
 
@@ -1440,7 +1460,7 @@ function iniciarApp(ctx) {
     if (hs.cargando) { el.innerHTML = '<p class="cargando"><span class="giro" aria-hidden="true"></span>Cargando…</p>'; return; }
     if (hs.error) { el.innerHTML = `<p class="hoja-error">${esc(hs.error)}</p>`; return; }
     if (!hs.filas.length) { el.innerHTML = '<p class="chico">Nadie la ha cambiado desde que se cargó el libro.</p>'; return; }
-    el.innerHTML = '<ol>' + hs.filas.map((h, k) => `<li><span>${esc(queCambio(h.antes, h.despues))}<small>${esc(cuando(h.fecha))} · ${esc(h.correo || 'alguien')}</small></span>` +
+    el.innerHTML = '<ol>' + hs.filas.map((h, k) => `<li><span>${esc(queCambio(h.antes, h.despues))}<small>${esc(cuando(h.fecha))}${local ? '' : ' · ' + esc(h.correo || 'alguien')}</small></span>` +
       (puedoPublicar() && h.accion === 'update' && h.antes ? `<button type="button" class="boton-claro" data-accion="deshacer" data-h="${k}" title="Deja la fórmula como estaba justo antes de este cambio">Volver a como estaba</button>` : '') + '</li>').join('') + '</ol>';
   }
   async function deshacer(k) {
@@ -1496,19 +1516,19 @@ function iniciarApp(ctx) {
       html = '<p class="pie-nota">¿Cerrar sin guardar tus cambios?</p><div class="pie-botones"><button type="button" class="boton" data-accion="seguir">Seguir editando</button><button type="button" class="boton-claro" data-accion="salir">Cerrar sin guardar</button></div>';
     } else if (hoja.modo === 'editar') {
       const todos = puedoPublicar();
-      html = `<div class="pie-botones"><button type="button" class="boton" data-accion="guardar"${hoja.guardando ? ' disabled' : ''}>${hoja.guardando ? 'Guardando…' : todos ? 'Guardar para todos' : 'Guardar solo para mí'}</button><button type="button" class="boton-claro" data-accion="cancelar"${hoja.guardando ? ' disabled' : ''}>Cancelar</button></div>` +
-        `<p class="pie-nota">${todos ? 'Al guardar, todos los que abren esta calculadora verán la fórmula nueva. La del libro queda guardada por si quieres regresar a ella.' : 'Se guarda solo en tu cuenta: los demás siguen viendo la de la calculadora. Para cambiarla para todos, la tiene que guardar un editor.'}</p>`;
+      html = `<div class="pie-botones"><button type="button" class="boton" data-accion="guardar"${hoja.guardando ? ' disabled' : ''}>${hoja.guardando ? 'Guardando…' : todos ? 'Guardar' + PT : 'Guardar solo para mí'}</button><button type="button" class="boton-claro" data-accion="cancelar"${hoja.guardando ? ' disabled' : ''}>Cancelar</button></div>` +
+        `<p class="pie-nota">${todos ? (local ? 'Al guardar, la calculadora usa la fórmula nueva. La del libro queda guardada por si quieres regresar a ella.' : 'Al guardar, todos los que abren esta calculadora verán la fórmula nueva. La del libro queda guardada por si quieres regresar a ella.') : 'Se guarda solo en tu cuenta: los demás siguen viendo la de la calculadora. Para cambiarla para todos, la tiene que guardar un editor.'}</p>`;
     } else if (hoja.modo === 'libro') {
       html = `<div class="pie-botones">${puedoPublicar() ? `<button type="button" class="boton" data-accion="regresar"${hoja.guardando ? ' disabled' : ''}>${hoja.guardando ? 'Guardando…' : 'Regresar a la del libro'}</button>` : ''}<button type="button" class="boton-claro" data-accion="ver">Ver la de ahora</button></div>` +
         (puedoPublicar() ? '<p class="pie-nota">Si regresas a la del libro, todos dejan de ver la corrección.</p>' : '');
     } else if (hoja.borrar) {
       const todos = puedoPublicar();
-      html = `<p class="pie-nota"><b>¿Borrar la fórmula de ${esc(D.pr[i][0])}?</b> ${todos ? 'Se borra para todos los que usan la calculadora.' : 'Se borra solo para ti.'} Ya no sale en los resultados, en la lista de fórmulas ni en el PDF. Si te equivocas, la recuperas en Fórmulas → Borradas.</p>` +
+      html = `<p class="pie-nota"><b>¿Borrar la fórmula de ${esc(D.pr[i][0])}?</b> ${todos ? (local ? '' : 'Se borra para todos los que usan la calculadora.') : 'Se borra solo para ti.'} Ya no sale en los resultados, en la lista de fórmulas ni en el PDF. Si te equivocas, la recuperas en Fórmulas → Borradas.</p>` +
         `<div class="pie-botones"><button type="button" class="boton boton-peligro" data-accion="si-borrar"${hoja.guardando ? ' disabled' : ''}>${hoja.guardando ? 'Borrando…' : 'Sí, borrar'}</button><button type="button" class="boton-claro" data-accion="no-borrar"${hoja.guardando ? ' disabled' : ''}>No</button></div>`;
     } else if (borrada(i)) {
       const todos = borradaTodos(i), puede = !todos || puedoPublicar();
       html = (puede ? `<div class="pie-botones"><button type="button" class="boton" data-accion="recuperar"${hoja.guardando ? ' disabled' : ''}>${hoja.guardando ? 'Recuperando…' : 'Recuperar fórmula'}</button></div>` : '') +
-        `<p class="pie-nota">${!todos ? 'La borraste solo para ti. Si la recuperas, vuelve a salir en tus resultados, tu lista y tu PDF.' : puede ? 'Está borrada para todos. Si la recuperas, vuelve a salir para todos los que usan la calculadora.' : `${D.quien[i] || 'Un editor'} la borró para todos. Solo un editor la puede recuperar.`}</p>`;
+        `<p class="pie-nota">${!todos ? 'La borraste solo para ti. Si la recuperas, vuelve a salir en tus resultados, tu lista y tu PDF.' : puede ? (local ? 'Está borrada. Si la recuperas, vuelve a salir en los resultados, en la lista y en el PDF.' : 'Está borrada para todos. Si la recuperas, vuelve a salir para todos los que usan la calculadora.') : `${D.quien[i] || 'Un editor'} la borró para todos. Solo un editor la puede recuperar.`}</p>`;
     } else {
       html = `<div class="pie-botones"><button type="button" class="boton" data-accion="editar">Editar fórmula</button>${estado.locales[i] ? '<button type="button" class="boton-claro" data-accion="quitar-local">Quitar mi cambio</button>' : ''}${D.ed[i] && !estado.locales[i] ? '<button type="button" class="boton-claro" data-accion="libro">Ver cómo venía en el libro</button>' : ''}${botonPDFHoja(i)}<button type="button" class="boton-claro boton-borrar" data-accion="borrar">Borrar fórmula</button></div>` +
         (estado.fuera[i] ? '<p class="pie-nota">Este producto no sale en el PDF cuando exportas la información.</p>' : '<p class="pie-nota">¿Algo no cuadra con tu libro? Toca «Editar fórmula» y corrige la cantidad, quita o agrega ingredientes.</p>');
@@ -1568,12 +1588,12 @@ function iniciarApp(ctx) {
     if (n !== D.pr[i][0]) cambios.nombre = n;
     if (fam !== D.pr[i][1]) cambios.familia = fam;
     const res = await cambiarFormulaEnBase(i, cambios, editando ? hoja.base : D.verPr[i]);
-    if (!hoja || hoja.i !== i) { if (res.ok) toast(`Listo: la fórmula de ${D.pr[i][0]} quedó guardada para todos.`); return; }
+    if (!hoja || hoja.i !== i) { if (res.ok) toast(`Listo: la fórmula de ${D.pr[i][0]} quedó guardada${PT}.`); return; }
     hoja.guardando = false;
     if (res.ok) {
       hoja.modo = 'ver'; hoja.b = null; hoja.picker = null; hoja.error = ''; hoja.salir = false; hoja.base = D.verPr[i];
       pintarHoja();
-      toast(`Listo: la fórmula de ${D.pr[i][0]} quedó guardada para todos.`);
+      toast(`Listo: la fórmula de ${D.pr[i][0]} quedó guardada${PT}.`);
       return;
     }
     if (res.choque) {
@@ -1588,7 +1608,7 @@ function iniciarApp(ctx) {
     hoja.error = res.error && res.error.code === '23505' ? 'Ya hay otra fórmula con ese nombre (puede estar en «Borradas»). Ponle otro.'
       : mensajeDeError(res.error, 'No se pudo guardar. Revisa tu conexión y vuelve a tocar Guardar.');
     pintarHoja();
-    if (!editando) toast(hoja.error);
+    if (!editando) toast(hoja.error); else $('#hq-error')?.scrollIntoView({ block: 'nearest', behavior: reducido() ? 'auto' : 'smooth' });
   }
 
   // Borrar o recuperar una fórmula. Quien administra la calculadora lo hace para todos; los demás, en su aparato.
@@ -1609,7 +1629,7 @@ function iniciarApp(ctx) {
     if (res.ok) {
       if (!borrar && estado.borradas[i]) { delete estado.borradas[i]; guardar(); }
       despuesDeBorrar(i, borrar);
-      toast(borrar ? `Listo: la fórmula de ${D.pr[i][0]} quedó borrada para todos. Si te equivocaste, tócale «Recuperar fórmula».` : `Listo: la fórmula de ${D.pr[i][0]} volvió para todos.`);
+      toast(borrar ? `Listo: la fórmula de ${D.pr[i][0]} quedó borrada${PT}. Si te equivocaste, tócale «Recuperar fórmula».` : `Listo: la fórmula de ${D.pr[i][0]} volvió${PT}.`);
       return;
     }
     if (hoja && hoja.i === i) pintarHoja();
@@ -1849,7 +1869,7 @@ function iniciarApp(ctx) {
 
   function armarPDF(jsPDF, R) {
     const T = latin1;
-    const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+    const doc = new jsPDF({ unit: 'mm', format: 'letter', compress: true });
     const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14, ANCHO = W - 2 * M;
     const C = { banda: [14, 51, 37], bandaT: [234, 245, 238], bandaT2: [169, 200, 182], etiqueta: [244, 195, 31], tinta: [15, 34, 25], tinta2: [70, 89, 79], tinta3: [111, 130, 120], linea: [213, 224, 217], hoja2: [245, 249, 246], sube: [184, 54, 27], subeS: [251, 232, 226], poco: [42, 91, 181], pocoS: [230, 237, 250], baja: [17, 118, 66], bajaS: [224, 241, 231], aviso: [133, 86, 0], avisoS: [252, 241, 212] };
     const COLOR = { sube: C.sube, poquito: C.poco, bajo: C.baja };
@@ -1987,7 +2007,7 @@ function iniciarApp(ctx) {
         const dA = detalle(rA, fA, R.pr), dH = detalle(rH, fH, R.pr);
         espacio(38);
         letra(11, 'bold'); const ln = doc.splitTextToSize(T(D.pr[i][0]), ANCHO); doc.text(ln, M, y); y += ln.length * altoLinea(11) + 0.5;
-        const quien = loc ? `Cambiada solo para ${ctx.perfil.nombre || ctx.usuario.email} el ${fechaBonita(loc.fecha)}; se compara con la fórmula de la calculadora.` : `Corregida para todos el ${fechaBonita(ed.fecha)}; se compara con cómo venía en el libro.`;
+        const quien = loc ? `Cambiada solo para ${ctx.perfil.nombre || ctx.usuario.email} el ${fechaBonita(loc.fecha)}; se compara con la fórmula de la calculadora.` : `Corregida${PT} el ${fechaBonita(ed.fecha)}; se compara con cómo venía en el libro.`;
         const costo = dA.kgH > 0 && dH.kgH !== null ? ` Costo por kg o L: ${pesos(dA.kgH)} antes y ${pesos(dH.kgH)} ahora (${pct(dH.kgH / dA.kgH - 1)}).` : '';
         letra(8.5, 'normal', C.tinta2); const ls = doc.splitTextToSize(T(`${D.pr[i][1]} · ${quien}${costo}`), ANCHO); doc.text(ls, M, y); y += ls.length * altoLinea(8.5) + 2.5;
         const a = suma(fA), h = suma(fH);
@@ -2046,12 +2066,116 @@ function iniciarApp(ctx) {
     return doc;
   }
 
+  // ----- PDF con todas las fórmulas: el formulario completo, con los precios de hoy -----
+  function armarFormulario(jsPDF) {
+    const T = latin1;
+    const doc = new jsPDF({ unit: 'mm', format: 'letter', compress: true });
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14, ANCHO = W - 2 * M;
+    const C = { banda: [14, 51, 37], bandaT: [234, 245, 238], bandaT2: [169, 200, 182], etiqueta: [244, 195, 31], tinta: [15, 34, 25], tinta2: [70, 89, 79], tinta3: [111, 130, 120], linea: [213, 224, 217], hoja2: [245, 249, 246], aviso: [133, 86, 0], avisoS: [252, 241, 212] };
+    const ya = new Date();
+    const fecha = ya.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+    const hora = ya.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
+    doc.setProperties({ title: T(`Fórmulas SANFON, ${fecha}`), subject: T('Todas las fórmulas con sus costos'), creator: 'Calculadora de precios SANFON' });
+    const letra = (pt, estilo = 'normal', color = C.tinta) => { doc.setFont('helvetica', estilo); doc.setFontSize(pt); doc.setTextColor(...color); };
+    let y = 0;
+    const espacio = (mm) => { if (y + mm > H - 18) { doc.addPage(); y = 20; } };
+    const prHoy = Calculo.costosDeMaterias(D, {}, null);
+    const lista = D.pr.map((_, i) => i).filter((i) => !borrada(i))
+      .sort((a, b) => D.pr[a][1].localeCompare(D.pr[b][1], 'es') || D.pr[a][0].localeCompare(D.pr[b][0], 'es'));
+
+    doc.setFillColor(...C.banda); doc.rect(0, 0, W, 38, 'F');
+    doc.setFillColor(...C.etiqueta); doc.rect(0, 38, W, 1.2, 'F');
+    doc.setDrawColor(...C.etiqueta); doc.setLineWidth(0.6); doc.circle(M + 5.5, 11.5, 5.5, 'S');
+    letra(7, 'bold', C.etiqueta); doc.text('S&F', M + 5.5, 12.8, { align: 'center' });
+    letra(10, 'bold', C.bandaT); doc.text('SANFON', M + 14, 10.6, { charSpace: 0.6 });
+    letra(8, 'normal', C.bandaT2); doc.text('S&F Industria de la Limpieza', M + 14, 15);
+    letra(8.5, 'normal', C.bandaT2); doc.text(T(`${fecha}, ${hora}`), W - M, 10.6, { align: 'right' });
+    letra(20, 'bold', [255, 255, 255]); doc.text(T('Fórmulas de los productos'), M, 30);
+    y = 48;
+    letra(9, 'normal', C.tinta2);
+    const intro = doc.splitTextToSize(T(`${lista.length} fórmulas, ordenadas por familia. Cantidades por lote; los costos usan los precios de hoy de cada materia prima (sin los precios nuevos que estés probando). Costo por kg o litro = lo que cuesta el lote ÷ lo que rinde.`), ANCHO);
+    doc.text(intro, M, y); y += intro.length * altoLinea(9) + 4;
+
+    let familia = null;
+    for (const i of lista) {
+      const [nombre, fam, rinde, filas] = prDe(i);
+      const det = detalle(rinde, filas, prHoy);
+      if (fam !== familia) {
+        familia = fam;
+        espacio(40);
+        letra(14, 'bold'); doc.text(T(titulo(fam)), M, y);
+        doc.setDrawColor(...C.banda); doc.setLineWidth(0.5); doc.line(M, y + 2.2, W - M, y + 2.2); y += 9;
+      }
+      espacio(34);
+      letra(11, 'bold'); const ln = doc.splitTextToSize(T(nombre), ANCHO); doc.text(ln, M, y); y += ln.length * altoLinea(11) + 0.5;
+      const ed = D.ed[i], loc = estado.locales[i];
+      const nota = [`Rinde ${cant(rinde)} kg o L`, `lote ${pesos(det.loteH)}`, `1 kg o L: ${det.kgH !== null ? pesos(det.kgH) : 'sin rendimiento'}`];
+      if (loc) nota.push(`cambiada solo para ti el ${fechaBonita(loc.fecha)}`); else if (ed) nota.push(`corregida el ${fechaBonita(ed.fecha)}`); else if (!D.libro[i]) nota.push('fórmula nueva');
+      const faltan = [...new Set(filas.filter(([m]) => m >= 0 && D.mp[m] && D.mp[raizDe(m)][3] === null).map(([m]) => D.mp[m][0]))];
+      if (faltan.length) nota.push(`sin precio: ${faltan.join(', ')}`);
+      letra(8.5, 'normal', C.tinta2); const ls = doc.splitTextToSize(T(nota.join('  ·  ')), ANCHO); doc.text(ls, M, y); y += ls.length * altoLinea(8.5) + 2;
+      const cuerpo = det.filas.map((f) => {
+        const m = f.m, hay = m >= 0 && D.mp[m];
+        const sinP = hay && D.mp[raizDe(m)][3] === null;
+        return [hay ? D.mp[m][0] : 'Ingrediente que no está en la lista de precios', `${cant(f.q)} ${hay ? uCorta(m) : 'kg'}`, !hay ? '-' : sinP ? 'sin precio' : `${pesos(f.ph)} /${uCorta(m)}`, hay ? pesos(f.ch) : '-', det.loteH > 0 ? pctAbs(f.ch / det.loteH) : '-'].map(T);
+      });
+      doc.autoTable({
+        theme: 'plain', startY: y, margin: { left: M, right: M, top: 18, bottom: 18 }, rowPageBreak: 'avoid',
+        styles: { font: 'helvetica', fontSize: 8.5, textColor: C.tinta, cellPadding: 1.6, lineColor: C.linea, lineWidth: { bottom: 0.2 }, valign: 'middle', overflow: 'linebreak' },
+        headStyles: { fillColor: C.banda, textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8, lineWidth: 0 },
+        footStyles: { fillColor: [255, 255, 255], textColor: C.tinta, fontStyle: 'bold', lineColor: C.tinta, lineWidth: { top: 0.4 } },
+        alternateRowStyles: { fillColor: C.hoja2 },
+        head: [['Ingrediente', 'En el lote', 'Precio', 'Cuesta', 'Del costo'].map(T)], body: cuerpo,
+        foot: [['Total del lote', `${cant(det.lleva)}`, '', pesos(det.loteH), det.loteH > 0 ? '100 %' : '-'].map(T)],
+        columnStyles: { 0: { cellWidth: 74 }, 1: { halign: 'right', cellWidth: 28 }, 2: { halign: 'right', cellWidth: 32 }, 3: { halign: 'right', cellWidth: 26 }, 4: { halign: 'right' } },
+        didParseCell: (h) => { if (h.column.index >= 1) h.cell.styles.halign = 'right'; if (h.section === 'body' && h.column.index === 2 && h.cell.raw === 'sin precio') h.cell.styles.textColor = C.aviso; },
+      });
+      y = doc.lastAutoTable.finalY + 8;
+    }
+    if (!lista.length) { letra(11, 'normal', C.tinta2); doc.text(T('No hay fórmulas.'), M, y); }
+
+    const total = doc.getNumberOfPages();
+    for (let p = 1; p <= total; p++) {
+      doc.setPage(p);
+      if (p > 1) {
+        doc.setFillColor(...C.banda); doc.rect(0, 0, W, 9, 'F');
+        letra(7.5, 'bold', C.bandaT); doc.text('SANFON', M, 5.8, { charSpace: 0.4 });
+        letra(7.5, 'normal', C.bandaT2); doc.text(T(`Fórmulas de los productos · ${fecha}`), M + 15, 5.8);
+      }
+      doc.setDrawColor(...C.linea); doc.setLineWidth(0.2); doc.line(M, H - 11, W - M, H - 11);
+      letra(7.5, 'normal', C.tinta3);
+      doc.text(T(`Calculadora de precios SANFON · Hecho el ${fecha}, ${hora}`), M, H - 6.5);
+      doc.text(T(`Página ${p} de ${total}`), W - M, H - 6.5, { align: 'right' });
+    }
+    return doc;
+  }
+  let haciendoFormulario = false;
+  async function descargarFormulario() {
+    if (haciendoFormulario) return;
+    haciendoFormulario = true;
+    const botones = [...document.querySelectorAll('[data-formulario]')];
+    for (const b of botones) { b.disabled = true; b.dataset.texto = b.textContent; b.textContent = 'Preparando el PDF…'; }
+    const nombre = `SANFON-formulas-${hoyISO()}.pdf`;
+    try {
+      const jsPDF = await cargarPDF();
+      armarFormulario(jsPDF).save(nombre);
+      toast(`Listo: se bajó «${nombre}» con todas las fórmulas.`);
+    } catch (e) {
+      if (window.console) console.error('Error al armar el PDF de las fórmulas', e);
+      toast('No se pudo armar el PDF de las fórmulas. Vuelve a intentarlo.');
+    } finally {
+      haciendoFormulario = false;
+      for (const b of botones) { b.disabled = false; b.textContent = b.dataset.texto; }
+    }
+  }
+  $('#pdf-formulas').addEventListener('click', descargarFormulario);
+
   // ---------- Borrar todo, con confirmación en la página ----------
   const zonaBorrar = $('#borrar-zona');
   function botonBorrar() {
     zonaBorrar.innerHTML = '<button class="boton-claro" type="button" id="borrar">Borrar lo que escribí</button>';
     zonaBorrar.querySelector('button').addEventListener('click', () => {
-      zonaBorrar.innerHTML = '<span>Se borran el dólar, los precios nuevos, tus precios de venta, las fórmulas que cambiaste solo para ti y los productos que quitaste del PDF. Las fórmulas que borraste solo para ti vuelven a aparecer. Las fórmulas y precios de todos no se tocan.</span><button class="boton-claro" type="button" id="si-borrar">Sí, borrar</button><button class="boton-claro" type="button" id="no-borrar">No</button>';
+      zonaBorrar.innerHTML = `<span>Se borran el dólar, los precios nuevos, tus precios de venta${local ? '' : ', las fórmulas que cambiaste solo para ti'} y los productos que quitaste del PDF. ${local ? 'Las fórmulas, las materias primas y los precios de hoy no se tocan.' : 'Las fórmulas que borraste solo para ti vuelven a aparecer. Las fórmulas y precios de todos no se tocan.'}</span><button class="boton-claro" type="button" id="si-borrar">Sí, borrar</button><button class="boton-claro" type="button" id="no-borrar">No</button>`;
       zonaBorrar.querySelector('#no-borrar').addEventListener('click', botonBorrar);
       zonaBorrar.querySelector('#si-borrar').addEventListener('click', () => {
         estado = vacio(); guardar();
@@ -2084,9 +2208,9 @@ function iniciarApp(ctx) {
     if (!lista.length) { ofiConfirmar = false; ofi.textContent = ''; return; }
     const n = lista.length, uno = n === 1, usd = lista.some((i) => estado.cambios[i].moneda === 'USD');
     const cuales = uno ? 'este precio' : `estos ${n} precios`;
-    if (ofiConfirmar) ofi.innerHTML = `<p><b>¿Guardar ${cuales} como ${uno ? 'el' : 'los'} de hoy, para todos?</b> Desde ahora la calculadora parte de ${uno ? 'él' : 'ellos'}${usd ? ` (los que pagas en dólares se guardan en pesos, al dólar de ${esc(pesos(estado.dolar))})` : ''}. Queda anotado quién lo hizo.</p>` +
+    if (ofiConfirmar) ofi.innerHTML = `<p><b>¿Guardar ${cuales} como ${uno ? 'el' : 'los'} de hoy${PT ? ',' + PT : ''}?</b> Desde ahora la calculadora parte de ${uno ? 'él' : 'ellos'}${usd ? ` (los que pagas en dólares se guardan en pesos, al dólar de ${esc(pesos(estado.dolar))})` : ''}. ${local ? 'El precio anterior queda en los respaldos.' : 'Queda anotado quién lo hizo.'}</p>` +
       `<div class="pie-botones"><button type="button" class="boton" data-ofi="si"${ofiGuardando ? ' disabled' : ''}>${ofiGuardando ? 'Guardando…' : 'Sí, guardar'}</button><button type="button" class="boton-claro" data-ofi="no"${ofiGuardando ? ' disabled' : ''}>No</button></div>`;
-    else ofi.innerHTML = `<p>¿Ya son los precios reales de compra? Guárdalos como «precio de hoy» y todos calculan con ellos.</p><div class="pie-botones"><button type="button" class="boton-claro" data-ofi="pedir">Guardar ${cuales} como ${uno ? 'el' : 'los'} de hoy</button></div>`;
+    else ofi.innerHTML = `<p>¿Ya son los precios reales de compra? Guárdalos como «precio de hoy» y ${local ? 'la calculadora parte' : 'todos calculan'} con ellos.</p><div class="pie-botones"><button type="button" class="boton-claro" data-ofi="pedir">Guardar ${cuales} como ${uno ? 'el' : 'los'} de hoy</button></div>`;
   }
   $('#oficializar').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-ofi]'); if (!b || ofiGuardando) return;
@@ -2107,7 +2231,7 @@ function iniciarApp(ctx) {
     for (const i of lista) refrescarFilaMp(i);
     ofiConfirmar = false;
     recalcular(); pintarLista();
-    toast(lista.length === 1 ? `Listo: el precio de hoy de ${D.mp[lista[0]][0]} quedó guardado para todos.` : `Listo: ${lista.length} precios de hoy quedaron guardados para todos.`);
+    toast(lista.length === 1 ? `Listo: el precio de hoy de ${D.mp[lista[0]][0]} quedó guardado${PT}.` : `Listo: ${lista.length} precios de hoy quedaron guardados${PT}.`);
   });
 
   // ---------- Agregar una materia prima (editores) ----------
@@ -2147,13 +2271,19 @@ function iniciarApp(ctx) {
     fFormula.reset(); $('#agregar-formula').open = false;
     const i = aplicarFormula(res.data[0]);
     abrirHoja(i, { modo: 'editar', b: aBorrador('', [], D.pr[i][0], D.pr[i][1]) });
-    toast(`Se creó «${D.pr[i][0]}». Agrega lo que lleva y cuánto rinde el lote, y toca «Guardar para todos».`);
+    toast(`Se creó «${D.pr[i][0]}». Agrega lo que lleva y cuánto rinde el lote, y toca «Guardar${PT}».`);
   });
 
   // ---------- Quién entró, si ya se guardó, y salir ----------
   const NOMBRE_ROL = { pendiente: 'pendiente', lector: 'lector', editor: 'editor', admin: 'administrador' };
   let usuarios = null;
   function pintarSesion() {
+    if (local) {
+      $('#sesion').innerHTML = `<span class="sesion-quien"><b>En esta computadora</b><small>Carpeta «${esc(local.carpeta())}» · <span class="nube" id="nube"></span></small></span>` +
+        '<button type="button" class="boton-banda" id="ver-respaldos">Datos y respaldos</button>';
+      pintarNube();
+      return;
+    }
     const pendientes = usuarios ? usuarios.filter((u) => u.rol === 'pendiente').length : 0;
     $('#sesion').innerHTML = `<span class="sesion-quien"><b>${esc(ctx.perfil.nombre || ctx.usuario.email)}</b><small>${esc(NOMBRE_ROL[rol] || rol)} · <span class="nube" id="nube"></span></small></span>` +
       (esAdmin ? `<button type="button" class="boton-banda" id="ver-usuarios">Usuarios${pendientes ? ` <span class="cuenta" title="${pendientes} ${pendientes === 1 ? 'espera' : 'esperan'} aprobación">${pendientes}</span>` : ''}</button>` : '') +
@@ -2171,6 +2301,7 @@ function iniciarApp(ctx) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'salir') salir(b);
     else if (b.id === 'ver-usuarios') abrirUsuarios();
+    else if (b.id === 'ver-respaldos') abrirRespaldos();
   });
 
   // ---------- Usuarios: aprobar cuentas y cambiar roles (administradores) ----------
@@ -2217,6 +2348,15 @@ function iniciarApp(ctx) {
     toast(`${u.nombre || u.correo} ahora es ${NOMBRE_ROL[u.rol]}.${antes === 'pendiente' && u.rol !== 'pendiente' ? ' Ya puede entrar: que toque «Ya me dieron acceso».' : ''}`);
   });
   const cerrarUsuarios = () => { if (dlgU.open) dlgU.close(); };
+  // Modo local: la misma hoja muestra dónde están tus datos, los respaldos y las descargas.
+  function abrirRespaldos() {
+    dlgU.querySelector('.hoja-pestana').textContent = 'TUS DATOS';
+    $('#usu-titulo').textContent = 'Datos y respaldos';
+    dlgU.querySelector('.hoja-pie .pie-nota').textContent = 'Todo se guarda solo en la carpeta de tus datos. Además, cada día se guarda una copia en su carpeta «respaldos».';
+    if (!dlgU.open) { try { dlgU.showModal(); } catch (e) { dlgU.setAttribute('open', ''); } }
+    $('#usu-cerrar').focus();
+    local.pintarRespaldos(usuCuerpo, { toast, descargarFormulario });
+  }
   $('#usu-cerrar').addEventListener('click', cerrarUsuarios);
   dlgU.addEventListener('click', (e) => { if (e.target === dlgU) cerrarUsuarios(); });
   dlgU.addEventListener('close', () => { if (toastEl.parentNode !== app) app.append(toastEl); });
@@ -2256,8 +2396,9 @@ function iniciarApp(ctx) {
       .subscribe();
   } catch (e) { /* sin cambios en vivo: se ven al recargar la página */ }
 
+  if (local) document.querySelector('footer.pie > span').textContent = `Todo lo que escribes y cambias se guarda en la carpeta «${local.carpeta()}» de esta computadora: el dólar, los precios nuevos, tus precios de venta, las fórmulas y los precios de hoy. Cada día se guarda además una copia en su carpeta «respaldos». En «Datos y respaldos» puedes bajar una copia o regresar a una anterior.`;
   pintarSesion();
-  if (esAdmin) cargarUsuarios();
+  if (esAdmin && !local) cargarUsuarios();
   pintarLista();
   recalcular();
   mostrarVista();
@@ -2265,10 +2406,553 @@ function iniciarApp(ctx) {
 }
 </script>
 <script>
+// ---------- Modo local: la calculadora en una sola computadora, sin internet ni cuentas ----------
+// Se activa con  window.SANFON_CONFIG = { modo: 'local' }  en config.js.
+// Los datos viven en una carpeta de la computadora que eliges la primera vez:
+//   sanfon-datos.json      materias primas, fórmulas e historial de cambios
+//   sanfon-escenario.json  lo que escribes para hacer cuentas (dólar, precios nuevos, precios de venta)
+//   respaldos\             una copia por día (se quedan las últimas 90) y una antes de cargar un respaldo
+// Cada cambio se escribe en la carpeta en ese momento; si no se puede escribir, el cambio no se queda a medias.
+// También se guarda una copia en el navegador por si algún día falta la carpeta.
+// La calculadora habla con este «motor» igual que con Supabase, así que todo lo demás funciona igual.
+// Necesita Google Chrome o Microsoft Edge (son los que dejan a una página guardar en una carpeta).
+(() => {
+  'use strict';
+  const cfg = window.SANFON_CONFIG || {};
+  if (cfg.modo !== 'local') return;
+  const entrada = document.getElementById('entrada'), tarjeta = document.getElementById('entrada-tarjeta'), app = document.getElementById('app');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const DATOS = 'sanfon-datos.json', ESCENARIO = 'sanfon-escenario.json', RESPALDOS = 'respaldos';
+  const FORMATO = 'sanfon-calculadora-local', FORMATO_RESP = 'sanfon-respaldo';
+  const DIAS_RESPALDO = 90, MAX_HISTORIAL = 5000;
+  const LOCAL_ESC = 'sanfon-calculadora-v2:local'; // la copia del escenario que guarda la calculadora en el navegador
+
+  let carpeta = null, guardada = null, db = null, esc0 = null, detenido = '', iniciada = false;
+  const marcas = {}; // fecha de modificación de cada archivo justo después de que esta ventana lo escribió
+  let cola = Promise.resolve(), pendientes = 0, respaldadoHoy = '', ultimoGuardado = null, saliendo = false;
+  const recargar = () => { saliendo = true; location.reload(); };
+
+  const hoy = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const sello = () => { const d = new Date(); return hoy() + '-' + [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join(''); };
+  const ahora = () => new Date().toISOString();
+  const clonar = (x) => (x == null ? x : JSON.parse(JSON.stringify(x)));
+  const cuandoFue = (iso) => { try { return new Date(iso).toLocaleString('es-MX', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return String(iso); } };
+  const fechaDeArchivo = (n) => { const m = /(\d{4})-(\d{2})-(\d{2})/.exec(n); if (!m) return n; try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return n; } };
+  const fallo = (message) => ({ code: 'local', message });
+
+  // ----- Lo que se recuerda en el navegador: qué carpeta usas y una copia de tus datos -----
+  const IDB = (() => {
+    let p = null;
+    const abrir = () => p || (p = new Promise((ok, mal) => { const q = indexedDB.open('sanfon-local', 1); q.onupgradeneeded = () => q.result.createObjectStore('cosas'); q.onsuccess = () => ok(q.result); q.onerror = () => { p = null; mal(q.error); }; }));
+    const tx = async (modo, f) => { const d = await abrir(); return new Promise((ok, mal) => { const t = d.transaction('cosas', modo); const r = f(t.objectStore('cosas')); t.oncomplete = () => ok(r && r.result); t.onerror = () => mal(t.error); t.onabort = () => mal(t.error); }); };
+    return { leer: (k) => tx('readonly', (s) => s.get(k)), poner: (k, v) => tx('readwrite', (s) => s.put(v, k)) };
+  })();
+
+  // ----- Archivos -----
+  async function leerTexto(dir, nombre, vigilar) {
+    let fh;
+    try { fh = await dir.getFileHandle(nombre); } catch (e) { if (e && (e.name === 'NotFoundError' || e.name === 'TypeMismatchError')) return null; throw e; }
+    const f = await fh.getFile();
+    if (vigilar) marcas[nombre] = f.lastModified;
+    return f.text();
+  }
+  async function escribir(dir, nombre, texto, vigilar) {
+    const fh = await dir.getFileHandle(nombre, { create: true });
+    if (vigilar && marcas[nombre] != null) {
+      const f = await fh.getFile();
+      if (f.lastModified !== marcas[nombre]) throw Object.assign(new Error('El archivo cambió fuera de esta ventana'), { externo: true });
+    }
+    // createWritable escribe en un archivo aparte y solo al cerrar reemplaza el original:
+    // si se va la luz a la mitad, el archivo anterior queda completo.
+    const w = await fh.createWritable();
+    try { await w.write(texto); await w.close(); } catch (e) { try { await w.abort(); } catch (e2) { /* nada */ } throw e; }
+    if (vigilar) marcas[nombre] = (await fh.getFile()).lastModified;
+  }
+  async function carpetaRespaldos(crear) {
+    try { return await carpeta.getDirectoryHandle(RESPALDOS, { create: crear }); } catch (e) { if (!crear && e && e.name === 'NotFoundError') return null; throw e; }
+  }
+  async function listaRespaldos(dir = null) {
+    const d = dir || await carpetaRespaldos(false);
+    if (!d) return [];
+    const r = [];
+    for await (const [nombre, h] of d.entries()) if (h.kind === 'file' && /\.json$/i.test(nombre)) r.push(nombre);
+    return r.sort().reverse(); // los nombres llevan la fecha: el más nuevo primero
+  }
+  const paqueteRespaldo = () => JSON.stringify({ formato: FORMATO_RESP, version: 1, fecha: ahora(), carpeta: carpeta && carpeta.name, datos: db, escenario: esc0 });
+  async function respaldoDelDia() {
+    const d = hoy();
+    if (respaldadoHoy === d || !db) return;
+    const dir = await carpetaRespaldos(true);
+    const nombre = `sanfon-respaldo-${d}.json`;
+    let ya = false;
+    try { await dir.getFileHandle(nombre); ya = true; } catch (e) { ya = false; }
+    if (!ya) await escribir(dir, nombre, paqueteRespaldo(), false);
+    respaldadoHoy = d;
+    // Se quedan los respaldos diarios de los últimos 90 días; los «antes de…» se quedan siempre.
+    const diarios = (await listaRespaldos(dir)).filter((n) => /^sanfon-respaldo-\d{4}-\d{2}-\d{2}\.json$/.test(n));
+    for (const viejo of diarios.slice(DIAS_RESPALDO)) { try { await dir.removeEntry(viejo); } catch (e) { /* se intenta otro día */ } }
+  }
+
+  // ----- Guardar: todo pasa en fila, uno tras otro -----
+  function enFila(tarea) {
+    pendientes++;
+    const p = cola.then(tarea);
+    cola = p.catch(() => {}).then(() => { pendientes--; });
+    return p;
+  }
+  async function guardarDatos() {
+    db.guardado = ahora();
+    const txt = JSON.stringify(db);
+    await escribir(carpeta, DATOS, txt, true);
+    ultimoGuardado = db.guardado;
+    IDB.poner('espejo', { datos: txt, escenario: esc0 ? JSON.stringify(esc0) : null, fecha: db.guardado, carpeta: carpeta.name }).catch(() => {});
+  }
+  async function guardarEscenario() {
+    await escribir(carpeta, ESCENARIO, JSON.stringify(esc0), true);
+    ultimoGuardado = esc0.actualizado_en;
+  }
+  function errorAlGuardar(e) {
+    if (e && e.externo) {
+      detener('Los datos de la carpeta cambiaron fuera de esta ventana (en otra ventana, en otra computadora o al sincronizar con OneDrive o Google Drive). Para no borrar esos cambios, aquí ya no se guarda nada: recarga la página para ver lo último.');
+      return fallo(detenido);
+    }
+    const n = e && e.name;
+    if (n === 'NotAllowedError' || n === 'SecurityError') return fallo('La calculadora perdió el permiso para usar la carpeta de tus datos. Recarga la página y toca «Permitir».');
+    if (n === 'NotFoundError') { detener(`No se encuentra la carpeta «${carpeta.name}». ¿La moviste, le cambiaste el nombre o la borraste? Recarga la página y elígela otra vez.`); return fallo(detenido); }
+    if (n === 'QuotaExceededError') return fallo('El disco está lleno: no se pudo guardar. Libera espacio y vuelve a intentarlo.');
+    if (n === 'NoModificationAllowedError' || n === 'InvalidStateError') return fallo('El archivo de tus datos está abierto o bloqueado por otro programa. Ciérralo y vuelve a intentarlo.');
+    return fallo('No se pudo guardar en la carpeta de tus datos. Vuelve a intentarlo.');
+  }
+  // Aplica un cambio y lo escribe. Si no se pudo escribir, el cambio se deshace: nunca queda a medias.
+  function cambiar(cual, aplicar) {
+    return enFila(async () => {
+      if (detenido) throw fallo(detenido);
+      if (cual === 'datos') { try { await respaldoDelDia(); } catch (e) { /* el respaldo no detiene el guardado */ } }
+      const antes = JSON.stringify(cual === 'datos' ? db : esc0);
+      let r;
+      try { r = aplicar(); } catch (e) { restaurar(cual, antes); throw e; }
+      try { await (cual === 'datos' ? guardarDatos() : guardarEscenario()); } catch (e) { restaurar(cual, antes); throw errorAlGuardar(e); }
+      return r;
+    });
+  }
+  function restaurar(cual, txt) { const v = JSON.parse(txt); if (cual === 'datos') db = v; else esc0 = v; }
+  function detener(msg) {
+    detenido = msg;
+    let b = document.getElementById('aviso-local');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'aviso-local'; b.className = 'aviso-local'; b.setAttribute('role', 'alert');
+      // Como «popover» queda encima de todo, aunque haya una hoja abierta.
+      if (typeof b.showPopover === 'function') { b.setAttribute('popover', 'manual'); document.body.append(b); } else app.prepend(b);
+    }
+    b.innerHTML = `<p>${esc(msg)}</p><button type="button" class="boton" id="aviso-recargar">Recargar</button>`;
+    b.querySelector('button').addEventListener('click', recargar);
+    try { if (b.hasAttribute('popover') && !b.matches(':popover-open')) b.showPopover(); } catch (e) { /* ya estaba a la vista */ }
+  }
+  window.addEventListener('beforeunload', (e) => { if (pendientes > 0 && !saliendo) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ----- Las reglas de la base de datos, igual que en Supabase (01-esquema.sql) -----
+  const COLUMNAS = { materias: ['nombre', 'grupo', 'unidad', 'precio', 'liga'], formulas: ['nombre', 'familia', 'rinde', 'ingredientes', 'borrada'] };
+  const tabla = (t) => (t === 'materias' ? db.materias : t === 'formulas' ? db.formulas : t === 'historial' ? db.historial : null);
+  const clave = (n) => String(n).trim().toLowerCase();
+  const num = (x) => typeof x === 'number' && Number.isFinite(x);
+  function validar(t, f) {
+    const mal = (msg) => { throw { code: '23514', message: msg }; };
+    if (typeof f.nombre !== 'string' || !f.nombre.trim()) mal('Falta el nombre.');
+    if (tabla(t).some((o) => o.id !== f.id && clave(o.nombre) === clave(f.nombre))) throw { code: '23505', message: 'Ya hay otro con ese nombre.' };
+    if (t === 'materias') {
+      if (!['kg', 'L'].includes(f.unidad)) mal('La unidad debe ser kg o L.');
+      if (f.precio !== null && !(num(f.precio) && f.precio >= 0)) mal('El precio no es válido.');
+      if (f.liga != null && !db.materias.some((m) => m.id === f.liga)) f.liga = null;
+    } else {
+      if (!(num(f.rinde) && f.rinde >= 0)) mal('Lo que rinde no es válido.');
+      if (!Array.isArray(f.ingredientes) || f.ingredientes.some((e) => !Array.isArray(e) || e.length !== 2 || !(e[0] === null || num(e[0])) || !num(e[1]) || e[1] < 0)) mal('Los ingredientes no son válidos.');
+      f.borrada = !!f.borrada;
+    }
+  }
+  function sellar(t, nueva, vieja) {
+    nueva.actualizado_en = ahora(); nueva.actualizado_por = null;
+    if (!vieja) { nueva.version = 1; if (t === 'formulas') nueva.borrada_en = nueva.borrada ? ahora() : null; return; }
+    nueva.id = vieja.id; nueva.version = vieja.version + 1;
+    if (t === 'formulas') {
+      nueva.libro = clonar(vieja.libro); // la fórmula del libro no se toca
+      nueva.borrada_en = nueva.borrada && !vieja.borrada ? ahora() : nueva.borrada ? vieja.borrada_en : null;
+    }
+  }
+  function anotar(t, accion, antes, despues) {
+    const sinSellos = (f) => { if (!f) return f; const { version, actualizado_en, actualizado_por, ...resto } = f; return JSON.stringify(resto); };
+    if (accion === 'update' && sinSellos(antes) === sinSellos(despues)) return; // se guardó igual que estaba
+    db.seq.historial = (db.seq.historial || 0) + 1;
+    db.historial.push({ id: db.seq.historial, tabla: t, registro: (despues || antes).id, accion, antes: clonar(antes), despues: clonar(despues), usuario: null, correo: null, fecha: ahora() });
+    if (db.historial.length > MAX_HISTORIAL) db.historial.splice(0, db.historial.length - MAX_HISTORIAL);
+  }
+  function actualizar(t, filas, cambios) {
+    const res = [];
+    for (const vieja of filas) {
+      const nueva = clonar(vieja);
+      for (const [k, v] of Object.entries(cambios)) if (COLUMNAS[t].includes(k)) nueva[k] = clonar(v);
+      validar(t, nueva); sellar(t, nueva, vieja);
+      const lista = tabla(t); lista[lista.indexOf(vieja)] = nueva;
+      anotar(t, 'update', vieja, nueva);
+      res.push(clonar(nueva));
+    }
+    return res;
+  }
+  function insertar(t, filas) {
+    const res = [];
+    for (const f of filas) {
+      const base = t === 'materias' ? { nombre: '', grupo: 'Materia prima', unidad: 'kg', precio: null, liga: null } : { nombre: '', familia: 'VARIOS', rinde: 0, ingredientes: [], libro: null, borrada: false, borrada_en: null };
+      const nueva = { ...base };
+      for (const [k, v] of Object.entries(f)) if (COLUMNAS[t].includes(k)) nueva[k] = clonar(v);
+      nueva.id = (db.seq[t] || 0) + 1;
+      validar(t, nueva); sellar(t, nueva, null);
+      db.seq[t] = nueva.id;
+      tabla(t).push(nueva);
+      anotar(t, 'insert', null, nueva);
+      res.push(clonar(nueva));
+    }
+    return res;
+  }
+
+  // ----- Lo mismo que la calculadora le pide a Supabase: sb.from(...).select/update/insert/upsert, sb.rpc(...) -----
+  function consulta(t) {
+    const q = { t, op: 'select', cols: '*', filtros: [], orden: null, desde: 0, hasta: null, lim: null, uno: false, cuerpo: null };
+    const api = {
+      select(cols) { if (q.op === 'select' && cols) q.cols = cols; return api; },
+      eq(c, v) { q.filtros.push((r) => String(r[c]) === String(v)); return api; },
+      in(c, vs) { const s = new Set([...vs].map(String)); q.filtros.push((r) => s.has(String(r[c]))); return api; },
+      order(c, o = {}) { q.orden = [c, o.ascending !== false]; return api; },
+      range(a, b) { q.desde = a; q.hasta = b; return api; },
+      limit(n) { q.lim = n; return api; },
+      maybeSingle() { q.uno = true; return api; },
+      single() { q.uno = true; return api; },
+      update(c) { q.op = 'update'; q.cuerpo = c; return api; },
+      insert(c) { q.op = 'insert'; q.cuerpo = c; return api; },
+      upsert(c) { q.op = 'upsert'; q.cuerpo = c; return api; },
+      then(ok, mal) { return correr(q).then(ok, mal); },
+    };
+    return api;
+  }
+  async function correr(q) {
+    try {
+      if (q.op === 'select') return { data: seleccionar(q), error: null };
+      if (q.t === 'escenarios' && q.op === 'upsert') {
+        const fila = Array.isArray(q.cuerpo) ? q.cuerpo[0] : q.cuerpo;
+        if (!fila || typeof fila.datos !== 'object' || fila.datos === null) throw { code: '23514', message: 'Datos no válidos.' };
+        await cambiar('escenario', () => { esc0 = { datos: clonar(fila.datos), actualizado_en: ahora() }; });
+        return { data: null, error: null };
+      }
+      if (!tabla(q.t) || q.t === 'historial') throw { code: '42501', message: 'No se puede cambiar esa tabla.' };
+      const data = await cambiar('datos', () => {
+        if (q.op === 'update') return actualizar(q.t, tabla(q.t).filter((r) => q.filtros.every((f) => f(r))), q.cuerpo || {});
+        if (q.op === 'insert') return insertar(q.t, Array.isArray(q.cuerpo) ? q.cuerpo : [q.cuerpo]);
+        throw { code: '42501', message: 'Operación no soportada.' };
+      });
+      return { data, error: null };
+    } catch (e) {
+      return { data: null, error: e && e.code ? e : fallo('Algo salió mal al guardar. Vuelve a intentarlo.') };
+    }
+  }
+  function seleccionar(q) {
+    let filas = q.t === 'escenarios' ? (esc0 ? [{ usuario: 'local', datos: esc0.datos, actualizado_en: esc0.actualizado_en }] : [])
+      : q.t === 'perfiles' ? [] : (tabla(q.t) || []);
+    filas = filas.filter((r) => q.filtros.every((f) => f(r)));
+    if (q.orden) {
+      const [c, asc] = q.orden, s = asc ? 1 : -1;
+      filas = [...filas].sort((a, b) => (a[c] < b[c] ? -s : a[c] > b[c] ? s : (a.id - b.id) * s));
+    }
+    if (q.hasta !== null) filas = filas.slice(q.desde, q.hasta + 1);
+    if (q.lim !== null) filas = filas.slice(0, q.lim);
+    if (q.cols && q.cols !== '*') { const cs = q.cols.split(',').map((x) => x.trim()); filas = filas.map((r) => Object.fromEntries(cs.map((c) => [c, r[c]]))); }
+    filas = clonar(filas);
+    return q.uno ? (filas[0] ?? null) : filas;
+  }
+  const sb = {
+    from: consulta,
+    async rpc(fn, args) {
+      if (fn !== 'guardar_precios') return { data: null, error: { code: '42501', message: 'No disponible en esta computadora.' } };
+      try {
+        const lista = Array.isArray(args && args.cambios) ? args.cambios : [];
+        const data = await cambiar('datos', () => lista.flatMap((c) => actualizar('materias', db.materias.filter((m) => m.id === Number(c.id)), { precio: Number(c.precio) })));
+        return { data, error: null };
+      } catch (e) { return { data: null, error: e && e.code ? e : fallo('No se pudieron guardar los precios. Vuelve a intentarlo.') }; }
+    },
+    channel() { const c = { on: () => c, subscribe: () => c }; return c; },
+    auth: { signOut: async () => ({ error: null }) },
+  };
+
+  // ----- Revisar que un archivo de datos sea de la calculadora -----
+  function esBase(d) {
+    return d && typeof d === 'object' && d.formato === FORMATO && Array.isArray(d.materias) && Array.isArray(d.formulas) && Array.isArray(d.historial) && d.seq && typeof d.seq === 'object';
+  }
+  function leerPaquete(txt) { // un respaldo (o el archivo de datos tal cual) → { datos, escenario, fecha }
+    let j; try { j = JSON.parse(txt); } catch (e) { return null; }
+    if (j && j.formato === FORMATO_RESP && esBase(j.datos)) return { datos: j.datos, escenario: j.escenario && typeof j.escenario.datos === 'object' ? j.escenario : null, fecha: j.fecha };
+    if (esBase(j)) return { datos: j, escenario: null, fecha: j.guardado };
+    return null;
+  }
+  async function basesIniciales() {
+    if (!window.SANFON_INICIALES) {
+      await new Promise((ok) => { const s = document.createElement('script'); s.src = 'datos-iniciales.js'; s.onload = ok; s.onerror = ok; document.head.append(s); });
+    }
+    const ini = window.SANFON_INICIALES;
+    if (!ini || !Array.isArray(ini.materias) || !Array.isArray(ini.formulas)) return null;
+    const max = (l) => l.reduce((m, f) => Math.max(m, f.id || 0), 0);
+    return { formato: FORMATO, version: 1, creado: ahora(), guardado: null, materias: clonar(ini.materias), formulas: clonar(ini.formulas), historial: [], seq: { materias: max(ini.materias), formulas: max(ini.formulas), historial: 0 } };
+  }
+
+  // ----- Pantallas antes de abrir la calculadora -----
+  function pantalla(modo, texto = '', extra = {}) {
+    let h = '';
+    const aviso = texto ? `<p class="entrada-msg ${extra.bien ? 'bien' : 'mal'}" role="alert">${esc(texto)}</p>` : '';
+    if (modo === 'cargando') h = `<p class="cargando"><span class="giro" aria-hidden="true"></span>${esc(texto || 'Cargando…')}</p>`;
+    else if (modo === 'navegador') h = '<h2>Ábrela con Chrome o Edge</h2><p class="ayuda">Esta calculadora guarda tus datos en una carpeta de tu computadora, y eso solo lo pueden hacer <b>Google Chrome</b> y <b>Microsoft Edge</b>.</p><p class="ayuda">Cierra esta ventana. Luego, en la carpeta de la calculadora, dale clic derecho a <b>index.html</b> → <b>Abrir con</b> → <b>Microsoft Edge</b> (o Google Chrome).</p>';
+    else if (modo === 'zip') h = '<h2>Primero descomprímela</h2><p class="ayuda">Abriste la calculadora desde adentro del archivo .zip. Así, Windows la pone en una carpeta temporal que se borra sola.</p><p class="ayuda">Cierra esta ventana, dale clic derecho al .zip → <b>Extraer todo…</b>, mueve la carpeta que sale a <b>Documentos</b> y abre ahí <b>index.html</b>.</p>';
+    else if (modo === 'otra') h = '<h2>Ya está abierta</h2><p class="ayuda">La calculadora ya está abierta en otra ventana o pestaña. Usa esa, para que los cambios no se pisen.</p><div class="pie-botones"><button type="button" class="boton" data-ir="recargar">Ya la cerré: abrir aquí</button></div>';
+    else if (modo === 'bienvenida') h = `<h2>¿Dónde guardo tus datos?</h2>${aviso}<p class="ayuda">La calculadora guarda todo (fórmulas, precios, cambios y respaldos) en una carpeta de esta computadora. Elige la carpeta <b>datos</b> que viene junto a la calculadora.</p><p class="ayuda">Si esa carpeta está dentro de OneDrive o Google Drive, además tendrás una copia en la nube.</p><button type="button" class="boton" data-ir="elegir">Elegir la carpeta</button><p class="chico">El navegador te va a preguntar si dejas que la página vea y edite esa carpeta: dile que sí.</p>`;
+    else if (modo === 'permiso') h = `<h2>Abrir la calculadora</h2>${aviso}<p class="ayuda">Tus datos están en la carpeta <b>${esc(guardada ? guardada.name : '')}</b>. El navegador te va a pedir permiso para usarla: toca <b>Permitir</b> (si te deja elegir, «Permitir siempre»).</p><button type="button" class="boton" data-ir="permitir">Abrir</button><div class="entrada-ligas"><button type="button" class="enlace" data-ir="elegir">Usar otra carpeta</button></div>`;
+    else if (modo === 'origen') {
+      h = `<h2>Esta carpeta no tiene datos</h2>${aviso}<p class="ayuda">En la carpeta <b>${esc(carpeta.name)}</b> no está el archivo de tus datos. ¿Con qué empiezo?</p><div class="opciones-origen">` +
+        (extra.ultimo ? `<button type="button" class="boton" data-ir="usar-respaldo">Con el último respaldo de esta carpeta<small>${esc(fechaDeArchivo(extra.ultimo))}</small></button>` : '') +
+        (extra.espejo ? `<button type="button" class="${extra.ultimo ? 'boton-claro' : 'boton'}" data-ir="usar-espejo">Con la copia que guardó este navegador<small>${esc(cuandoFue(extra.espejo.fecha))}${extra.espejo.carpeta ? `, de la carpeta «${esc(extra.espejo.carpeta)}»` : ''}</small></button>` : '') +
+        '<button type="button" class="boton-claro" data-ir="usar-libro">Con las fórmulas del libro, desde cero</button><button type="button" class="boton-claro" data-ir="cargar">Con un respaldo que tengo en un archivo</button></div><div class="entrada-ligas"><button type="button" class="enlace" data-ir="elegir">Me equivoqué de carpeta</button></div>';
+    } else if (modo === 'error') h = `<h2>No se pudo abrir</h2>${aviso}<div class="pie-botones"><button type="button" class="boton" data-ir="recargar">Volver a intentar</button><button type="button" class="boton-claro" data-ir="elegir">Usar otra carpeta</button></div>`;
+    tarjeta.innerHTML = h + '<input type="file" accept=".json,application/json" hidden id="local-archivo">';
+    tarjeta.dataset.modo = modo;
+    pantalla.extra = extra;
+  }
+  function mensajeCarpeta(e) {
+    const n = e && e.name;
+    if (n === 'NotFoundError') return 'No se encontró la carpeta. ¿La moviste, le cambiaste el nombre o la borraste? Elígela otra vez.';
+    if (n === 'NotAllowedError' || n === 'SecurityError') return 'El navegador no dio permiso para usar la carpeta. Vuelve a intentarlo y toca «Permitir».';
+    return 'No se pudo leer la carpeta de tus datos. Vuelve a intentarlo.';
+  }
+
+  // ----- Abrir -----
+  async function abrirCarpeta(h, aviso = '') {
+    pantalla('cargando', 'Abriendo tus datos…');
+    carpeta = h;
+    let txt;
+    try { txt = await leerTexto(h, DATOS, true); } catch (e) { pantalla('error', mensajeCarpeta(e)); return; }
+    try { await IDB.poner('carpeta', h); } catch (e) { /* la próxima vez la vuelve a pedir */ }
+    guardada = h;
+    const espejo = await IDB.leer('espejo').catch(() => null);
+    let ultimo = null;
+    try { ultimo = (await listaRespaldos())[0] || null; } catch (e) { ultimo = null; }
+    if (txt === null) {
+      if (!espejo && !ultimo) { await empezarConLibro(); return; }
+      pantalla('origen', '', { espejo, ultimo });
+      return;
+    }
+    const p = leerPaquete(txt);
+    if (!p) {
+      pantalla('origen', `El archivo «${DATOS}» de esta carpeta está dañado o no es de la calculadora. No lo voy a tocar: elige con qué empezar y lo guardo aparte.`, { espejo, ultimo, danado: true });
+      return;
+    }
+    db = p.datos; ultimoGuardado = db.guardado || null;
+    let e = null;
+    try { const t = await leerTexto(h, ESCENARIO, true); e = t ? JSON.parse(t) : null; } catch (err) { e = null; }
+    esc0 = e && typeof e.datos === 'object' && e.datos ? e : null;
+    try { await respaldoDelDia(); } catch (err) { /* se intenta al guardar */ }
+    iniciar(aviso);
+  }
+  // Pone unos datos nuevos en la carpeta (desde un respaldo, la copia del navegador o el libro) y abre.
+  async function ponerDatos(datos, escenario, aviso) {
+    pantalla('cargando', 'Guardando tus datos en la carpeta…');
+    try {
+      const viejo = await leerTexto(carpeta, DATOS, false).catch(() => null);
+      if (viejo !== null) { const dir = await carpetaRespaldos(true); await escribir(dir, `antes-de-cambiar-${sello()}.json`, viejo, false); }
+      db = datos; esc0 = escenario || null;
+      delete marcas[DATOS]; delete marcas[ESCENARIO];
+      await guardarDatos();
+      if (esc0) await guardarEscenario();
+      else { const dir = carpeta; try { await dir.removeEntry(ESCENARIO); } catch (e) { /* no había */ } }
+      try { localStorage.removeItem(LOCAL_ESC); } catch (e) { /* nada */ }
+      respaldadoHoy = ''; await respaldoDelDia().catch(() => {});
+      iniciar(aviso);
+    } catch (e) { pantalla('error', mensajeCarpeta(e)); }
+  }
+  async function empezarConLibro() {
+    const base = await basesIniciales();
+    if (!base) { pantalla('error', 'No encontré el archivo «datos-iniciales.js» con las fórmulas del libro. Ponlo junto a index.html y vuelve a intentar, o empieza con un respaldo.'); return; }
+    await ponerDatos(base, null, `Empezaste con las fórmulas del libro. Todo se guarda en la carpeta «${carpeta.name}».`);
+  }
+  function iniciar(aviso) {
+    if (iniciada) { recargar(); return; }
+    iniciada = true;
+    entrada.hidden = true; app.hidden = false;
+    try {
+      iniciarApp({ sb, usuario: { id: 'local', email: null }, perfil: { rol: 'editor', nombre: 'En esta computadora' }, materias: clonar(db.materias), formulas: clonar(db.formulas), escenario: esc0 ? { datos: esc0.datos, actualizado_en: esc0.actualizado_en } : null, aviso, local: api });
+    } catch (e) {
+      console.error('Error al abrir la calculadora', e);
+      app.hidden = true; entrada.hidden = false;
+      pantalla('error', 'Algo falló al abrir la calculadora. Tus datos no se tocaron. Toca «Volver a intentar».');
+    }
+  }
+  async function elegirCarpeta() {
+    let h;
+    try { h = await window.showDirectoryPicker({ id: 'sanfon-datos', mode: 'readwrite', startIn: 'documents' }); }
+    catch (e) { if (e && e.name === 'AbortError') return null; throw e; }
+    return h;
+  }
+
+  tarjeta.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-ir]'); if (!b || b.disabled) return;
+    const ir = b.dataset.ir, extra = pantalla.extra || {};
+    if (ir === 'recargar') { recargar(); return; }
+    if (ir === 'elegir') {
+      try { const h = await elegirCarpeta(); if (h) { if (iniciada) recargar(); else abrirCarpeta(h); } }
+      catch (err) { pantalla(tarjeta.dataset.modo === 'permiso' ? 'permiso' : 'bienvenida', 'No se pudo usar esa carpeta. Elige otra (no elijas el Escritorio, Documentos o Descargas directamente: mejor una carpeta adentro).'); }
+      return;
+    }
+    if (ir === 'permitir') {
+      let r = 'denied';
+      try { r = await guardada.requestPermission({ mode: 'readwrite' }); } catch (err) { r = 'denied'; }
+      if (r === 'granted') abrirCarpeta(guardada); else pantalla('permiso', 'Sin permiso no se pueden leer ni guardar tus datos. Toca «Abrir» y luego «Permitir».');
+      return;
+    }
+    if (ir === 'usar-libro') { await empezarConLibro(); return; }
+    if (ir === 'usar-espejo' && extra.espejo) {
+      const p = leerPaquete(extra.espejo.datos), es = extra.espejo.escenario ? JSON.parse(extra.espejo.escenario) : null;
+      if (p) await ponerDatos(p.datos, es, `Listo: recuperaste tus datos como estaban el ${cuandoFue(extra.espejo.fecha)}`);
+      return;
+    }
+    if (ir === 'usar-respaldo' && extra.ultimo) {
+      try {
+        const txt = await leerTexto(await carpetaRespaldos(false), extra.ultimo, false), p = txt && leerPaquete(txt);
+        if (!p) { pantalla('origen', 'Ese respaldo está dañado. Elige otra opción.', extra); return; }
+        await ponerDatos(p.datos, p.escenario, `Listo: regresaste al respaldo del ${fechaDeArchivo(extra.ultimo)}.`);
+      } catch (err) { pantalla('error', mensajeCarpeta(err)); }
+      return;
+    }
+    if (ir === 'cargar') tarjeta.querySelector('#local-archivo').click();
+  });
+  tarjeta.addEventListener('change', async (e) => {
+    if (e.target.id !== 'local-archivo' || !e.target.files[0]) return;
+    const p = leerPaquete(await e.target.files[0].text());
+    if (!p) { pantalla('origen', 'Ese archivo no es un respaldo de la calculadora. Busca uno que se llame «sanfon-respaldo-…json».', pantalla.extra); return; }
+    await ponerDatos(p.datos, p.escenario, `Listo: cargaste el respaldo guardado el ${cuandoFue(p.fecha)}`);
+  });
+
+  // ----- «Datos y respaldos», dentro de la calculadora -----
+  function descargar(nombre, texto) {
+    const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  let panel = null;
+  async function pintarRespaldos(el, ayuda) {
+    panel = { el, ayuda, confirmar: null };
+    el.innerHTML = `<div class="respaldos"><p class="ayuda">Tus datos están en la carpeta <b>${esc(carpeta.name)}</b> de esta computadora.</p>${ultimoGuardado ? `<p class="chico">Último guardado: ${esc(cuandoFue(ultimoGuardado))}</p>` : ''}` +
+      '<h3>Descargar</h3><div class="pie-botones"><button type="button" class="boton" data-resp="pdf" data-formulario>Todas las fórmulas en PDF</button><button type="button" class="boton-claro" data-resp="bajar">Un respaldo de todo</button></div>' +
+      '<p class="chico">El respaldo es un archivo con todas tus fórmulas, precios y cambios. Guárdalo en una USB o mándatelo por correo de vez en cuando. El reporte de cambios de precios se baja con «Exportar información».</p>' +
+      '<h3>Respaldos automáticos</h3><div id="lista-respaldos"><p class="cargando"><span class="giro" aria-hidden="true"></span>Buscando…</p></div>' +
+      '<h3>Más</h3><div class="pie-botones"><button type="button" class="boton-claro" data-resp="cargar">Cargar un respaldo desde un archivo</button><button type="button" class="boton-claro" data-resp="carpeta">Usar otra carpeta</button></div>' +
+      '<div id="resp-confirmar"></div><input type="file" accept=".json,application/json" hidden id="resp-archivo"></div>';
+    if (!el.dataset.local) { el.dataset.local = '1'; el.addEventListener('click', clicRespaldos); el.addEventListener('change', archivoRespaldo); }
+    let lista = [];
+    try { lista = await listaRespaldos(); } catch (e) { lista = null; }
+    const ul = el.querySelector('#lista-respaldos'); if (!ul) return;
+    ul.innerHTML = lista === null ? '<p class="hoja-error">No se pudo leer la carpeta «respaldos».</p>'
+      : !lista.length ? '<p class="chico">Todavía no hay respaldos. Se hace uno cada día que usas la calculadora.</p>'
+      : '<p class="chico">Cada día que usas la calculadora se guarda una copia de cómo estaba al empezar el día. Si algo salió mal, regresa a una de ellas (lo de ahora también se guarda aparte).</p><ul class="lista-respaldos">' + lista.slice(0, 30).map((n) => `<li><span>${esc(/^antes-de/.test(n) ? 'Antes de cargar otros datos, ' + fechaDeArchivo(n) : fechaDeArchivo(n))}</span><button type="button" class="boton-claro" data-resp="volver" data-archivo="${esc(n)}">Regresar a este</button></li>`).join('') + '</ul>';
+  }
+  function confirmarCarga(p, titulo) {
+    panel.confirmar = p;
+    const c = panel.el.querySelector('#resp-confirmar');
+    c.innerHTML = `<div class="confirmar-resp" role="alert"><p><b>¿Reemplazar tus datos de ahora por ${esc(titulo)}?</b> Lo de ahora no se pierde: se guarda en «respaldos» antes del cambio.</p><div class="pie-botones"><button type="button" class="boton" data-resp="si">Sí, reemplazar</button><button type="button" class="boton-claro" data-resp="no">No</button></div></div>`;
+    c.querySelector('[data-resp="si"]').focus();
+  }
+  async function clicRespaldos(e) {
+    const b = e.target.closest('[data-resp]'); if (!b || !panel) return;
+    const a = b.dataset.resp;
+    if (a === 'pdf') { panel.ayuda.descargarFormulario(); return; }
+    if (a === 'bajar') { descargar(`sanfon-respaldo-${hoy()}.json`, paqueteRespaldo()); panel.ayuda.toast(`Listo: se bajó «sanfon-respaldo-${hoy()}.json». Guárdalo en un lugar seguro.`); return; }
+    if (a === 'cargar') { panel.el.querySelector('#resp-archivo').click(); return; }
+    if (a === 'no') { panel.confirmar = null; panel.el.querySelector('#resp-confirmar').innerHTML = ''; return; }
+    if (a === 'si' && panel.confirmar) {
+      const p = panel.confirmar; panel.confirmar = null;
+      b.disabled = true; b.textContent = 'Cambiando…';
+      await enFila(async () => {
+        const dir = await carpetaRespaldos(true);
+        await escribir(dir, `antes-de-cambiar-${sello()}.json`, paqueteRespaldo(), false);
+        db = p.datos; esc0 = p.escenario || null;
+        delete marcas[DATOS]; delete marcas[ESCENARIO];
+        await guardarDatos();
+        if (esc0) await guardarEscenario(); else { try { await carpeta.removeEntry(ESCENARIO); } catch (err) { /* no había */ } }
+        try { localStorage.removeItem(LOCAL_ESC); } catch (err) { /* nada */ }
+      }).then(() => recargar(), (err) => { panel.ayuda.toast(errorAlGuardar(err).message); b.disabled = false; b.textContent = 'Sí, reemplazar'; });
+      return;
+    }
+    if (a === 'volver') {
+      try {
+        const txt = await leerTexto(await carpetaRespaldos(false), b.dataset.archivo, false), p = txt && leerPaquete(txt);
+        if (!p) { panel.ayuda.toast('Ese respaldo está dañado. Elige otro.'); return; }
+        confirmarCarga(p, `el respaldo del ${fechaDeArchivo(b.dataset.archivo)}`);
+      } catch (err) { panel.ayuda.toast('No se pudo leer ese respaldo.'); }
+      return;
+    }
+    if (a === 'carpeta') {
+      let h;
+      try { h = await elegirCarpeta(); } catch (err) { panel.ayuda.toast('No se pudo usar esa carpeta. Elige otra (mejor una carpeta adentro de Documentos).'); return; }
+      if (!h) return;
+      if (await h.isSameEntry(carpeta)) { panel.ayuda.toast('Esa ya es la carpeta de tus datos.'); return; }
+      let tiene = null;
+      try { tiene = await leerTexto(h, DATOS, false); } catch (err) { panel.ayuda.toast('No se pudo leer esa carpeta.'); return; }
+      try {
+        if (tiene === null) {
+          // Carpeta vacía: se copian ahí tus datos de ahora y desde hoy se usa esa.
+          await enFila(async () => {
+            await escribir(h, DATOS, JSON.stringify(db), false);
+            if (esc0) await escribir(h, ESCENARIO, JSON.stringify(esc0), false);
+          });
+        }
+        await IDB.poner('carpeta', h);
+        recargar();
+      } catch (err) { panel.ayuda.toast('No se pudo usar esa carpeta. Elige otra.'); }
+    }
+  }
+  async function archivoRespaldo(e) {
+    if (e.target.id !== 'resp-archivo' || !e.target.files[0]) return;
+    const f = e.target.files[0], p = leerPaquete(await f.text());
+    e.target.value = '';
+    if (!p) { panel.ayuda.toast('Ese archivo no es un respaldo de la calculadora. Busca uno que se llame «sanfon-respaldo-…json».'); return; }
+    confirmarCarga(p, `el respaldo «${f.name}»`);
+  }
+  const api = { carpeta: () => (carpeta ? carpeta.name : ''), pintarRespaldos };
+
+  // ----- Arranque -----
+  document.querySelector('.entrada-pie').textContent = 'Esta calculadora trabaja en esta computadora, sin internet. Todo se guarda en la carpeta de tus datos.';
+  async function arrancar() {
+    if (typeof window.showDirectoryPicker !== 'function' || !window.indexedDB) { pantalla('navegador'); return; }
+    // Abierta desde adentro de un .zip (Windows la saca a una carpeta temporal): primero hay que descomprimirla.
+    let ruta = location.pathname; try { ruta = decodeURIComponent(ruta); } catch (e) { /* tal cual */ }
+    if (location.protocol === 'file:' && (/\/Temp\d*_[^/]*\.zip\//i.test(ruta) || /\/AppData\/Local\/Temp\//i.test(ruta))) { pantalla('zip'); return; }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* nada */ }
+    pantalla('cargando');
+    let h = null;
+    try { h = await IDB.leer('carpeta'); } catch (e) { h = null; }
+    if (!h) { pantalla('bienvenida'); return; }
+    guardada = h;
+    let permiso = 'prompt';
+    try { permiso = await h.queryPermission({ mode: 'readwrite' }); } catch (e) { permiso = 'prompt'; }
+    if (permiso === 'granted') abrirCarpeta(h); else pantalla('permiso');
+  }
+  // Solo una ventana a la vez: si hubiera dos, una podría pisar lo que guardó la otra.
+  if (navigator.locks && navigator.locks.request) {
+    navigator.locks.request('sanfon-calculadora-local', { ifAvailable: true }, (candado) => {
+      if (!candado) { pantalla('otra'); return null; }
+      arrancar();
+      return new Promise(() => {}); // se queda con el candado mientras la ventana esté abierta
+    }).catch(() => arrancar());
+  } else arrancar();
+})();
+</script>
+<script>
 // ---------- Entrar: la conexión con Supabase y las cuentas ----------
 (() => {
   'use strict';
   const cfg = window.SANFON_CONFIG || {};
+  if (cfg.modo === 'local') return; // en una sola computadora no hay cuentas (ver «Modo local»)
   const entrada = document.getElementById('entrada'), tarjeta = document.getElementById('entrada-tarjeta'), app = document.getElementById('app');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const url = String(cfg.supabaseUrl || '').trim().replace(/\/+$/, ''), llave = String(cfg.supabaseAnonKey || '').trim();

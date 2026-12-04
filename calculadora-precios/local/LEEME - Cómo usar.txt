@@ -1,0 +1,125 @@
+CALCULADORA DE PRECIOS SANFON — VERSIÓN PARA UNA SOLA COMPUTADORA
+==================================================================
+
+Funciona sin internet, sin cuentas y sin pagar nada. Todo lo que cambias
+(fórmulas, materias primas, precios, dólar, precios de venta) se guarda solo,
+en el momento, en la carpeta «datos» que está junto a este archivo.
+
+Necesitas Microsoft Edge o Google Chrome (Edge ya viene en Windows).
+Con Firefox o Safari NO puede guardar y te lo avisa.
+
+
+PRIMERA VEZ (5 minutos)
+-----------------------
+1. Descomprime el .zip: clic derecho al archivo → «Extraer todo…».
+   No la abras desde adentro del .zip (si lo haces, la calculadora te avisa).
+2. Mueve la carpeta «calculadora-sanfon» a Documentos.
+   No la dejes en Descargas ni en el Escritorio, que a veces se limpian.
+3. Doble clic en «Abrir calculadora.bat».
+   (Si no abre: clic derecho a «index.html» → Abrir con → Microsoft Edge.)
+4. Toca «Elegir la carpeta» y elige la carpeta «datos» que está adentro de
+   «calculadora-sanfon». El navegador pregunta si dejas que la página vea y
+   edite esa carpeta: dile que sí a todo («Ver archivos», «Editar archivos»,
+   «Permitir»).
+5. La primera vez pone solas tus 151 materias primas y 149 fórmulas del libro
+   y abre la calculadora. Listo.
+
+
+CADA DÍA
+--------
+- Ábrela igual: doble clic en «Abrir calculadora.bat».
+- A veces el navegador vuelve a pedir permiso para la carpeta: toca «Abrir» y
+  luego «Permitir». Es un clic; tus datos siguen ahí.
+- Arriba a la derecha dice «Guardado en la carpeta». Si alguna vez sale un
+  aviso de que no se pudo guardar (por ejemplo, disco lleno), no cierres la
+  ventana: lee el aviso, arregla lo que dice y vuelve a tocar «Guardar».
+  Lo que no se pudo guardar se queda como estaba; nunca se da por hecho.
+- Úsala en una sola ventana a la vez. Si la abres dos veces, la segunda te avisa
+  y no deja escribir, para que una no pise lo que hizo la otra.
+
+
+PDFs Y DESCARGAS (siempre se pueden, también sin internet)
+----------------------------------------------------------
+- Reporte de precios: botón «Exportar información» (como siempre).
+- Todas las fórmulas en un solo PDF: pestaña «Fórmulas» →
+  «Descargar todas las fórmulas en PDF». Lleva cada fórmula con sus
+  ingredientes y lo que cuesta hoy.
+- Botón «Datos y respaldos» (arriba a la derecha):
+    · Todas las fórmulas en PDF
+    · Un respaldo de todo (un archivo .json con absolutamente todo)
+    · Regresar a un respaldo automático de otro día
+    · Cargar un respaldo desde un archivo
+    · Usar otra carpeta
+
+
+POR QUÉ NO SE PIERDE NADA
+-------------------------
+- Cada cambio se escribe en un archivo de verdad en la carpeta «datos».
+  Se guarda completo o no se guarda (nunca queda un archivo a medias).
+- Cada día que la usas se guarda sola una copia en «datos\respaldos»
+  (se quedan los últimos 90 días). Si regresas a un respaldo o cargas otro,
+  antes se guarda lo de ese momento como «antes-de-cambiar-…».
+- El navegador guarda además su propia copia. Si un día la carpeta está vacía,
+  la calculadora te ofrece recuperarla.
+- Cada fórmula tiene su historial («Volver a como estaba») y la original del
+  libro nunca se pierde. Las fórmulas borradas se recuperan en
+  «Fórmulas → Borradas».
+- Si borras el historial del navegador no pasa nada: los datos están en la
+  carpeta. Solo te pide elegir la carpeta «datos» otra vez.
+
+
+LO ÚNICO QUE TE TOCA A TI (para que ni un disco dañado te quite tus datos)
+-------------------------------------------------------------------------
+Una vez a la semana: «Datos y respaldos» → «Un respaldo de todo», y guarda
+ese archivo en una USB o mándatelo por correo. Si la computadora se
+descompone, en otra computadora abres la calculadora, eliges una carpeta
+«datos» vacía y escoges «Con un respaldo que tengo en un archivo»:
+vuelve todo.
+
+Mejor todavía: si tu carpeta Documentos está en OneDrive (en Windows 11 casi
+siempre), la copia en la nube se hace sola. En ese caso no la abras en dos
+computadoras al mismo tiempo; si ve que la carpeta cambió por fuera, deja de
+guardar y te pide recargar, para no pisar nada.
+
+
+QUÉ HAY EN LA CARPETA
+---------------------
+  Abrir calculadora.bat   Abre la calculadora con Edge.
+  index.html              La calculadora.
+  config.js               Le dice que trabaje en esta computadora.
+  vendor\                 Lo que necesita para hacer los PDFs (sin internet).
+  datos-iniciales.js      Las fórmulas del libro, para la primera vez.
+  datos\                  TUS DATOS. No la borres ni edites sus archivos a mano.
+      sanfon-datos.json       fórmulas, materias primas, precios e historial
+      sanfon-escenario.json   dólar, precios que estás probando, precios de venta
+      respaldos\              una copia por día
+
+
+PARA PASARLA A OTRA COMPUTADORA
+-------------------------------
+Copia toda la carpeta «calculadora-sanfon» (con «datos» adentro) y en la otra
+computadora elige esa carpeta «datos». O usa un respaldo descargado.
+
+
+SI TE MANDAN UNA VERSIÓN NUEVA DE LA CALCULADORA
+------------------------------------------------
+Reemplaza solo «index.html» y la carpeta «vendor».
+NUNCA reemplaces ni borres la carpeta «datos».
+
+
+SI SALE ALGO RARO
+-----------------
+«Ábrela con Chrome o Edge»      La abriste con otro navegador.
+«Primero descomprímela»         La abriste desde adentro del .zip.
+«Esta carpeta no tiene datos»   Elegiste otra carpeta: toca «Usar otra carpeta»
+                                y elige «datos». O recupera desde la copia del
+                                navegador o desde un respaldo.
+«Ya está abierta»               Ciérrala en la otra ventana o pestaña.
+«No se pudo usar esa carpeta»   No elijas Documentos o el Escritorio
+                                directamente: elige la carpeta «datos».
+
+
+PRIVADO
+-------
+«datos-iniciales.js» y la carpeta «datos» tienen todas tus fórmulas.
+No los subas a internet ni los compartas.
