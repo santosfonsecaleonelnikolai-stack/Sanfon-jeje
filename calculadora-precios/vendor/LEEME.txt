@@ -1,0 +1,8 @@
+Librerías incluidas aquí para que la calculadora no dependa de otros sitios (CDN).
+Todas tienen licencia MIT y se copiaron sin cambios de sus paquetes oficiales de npm.
+
+supabase.js                     @supabase/supabase-js 2.120.0 (dist/umd/supabase.js) — https://github.com/supabase/supabase-js
+jspdf.umd.min.js                jspdf 2.5.1 — https://github.com/parallax/jsPDF
+jspdf.plugin.autotable.min.js   jspdf-autotable 3.8.2 — https://github.com/simonbengtsson/jsPDF-AutoTable
+
+(A las dos de PDF solo se les quitó la línea final «sourceMappingURL», que apunta a un archivo que no se incluye.)

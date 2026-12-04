@@ -1,0 +1,2452 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e3325">
+<title>Calculadora de precios SANFON</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style id="estilo">
+/* Diseño: una franja de tablero verde con papel cuadriculado de laboratorio y dos pestañas de carpeta (Calcular precios / Fórmulas). En pantalla ancha, lo que escribes a la izquierda y el resultado fijo a la derecha. Cada fórmula se abre como una hoja de lote a un lado (a pantalla completa en celular). El amarillo de etiqueta de tambo marca todo lo que lleva a una fórmula. */
+:root {
+  --papel: #eef4f0; --hoja: #ffffff; --hoja-2: #f5f9f6; --tinta: #0f2219; --tinta-2: #46594f; --tinta-3: #6f8278;
+  --linea: #d5e0d9; --linea-2: #b7c7bd;
+  --banda: #0e3325; --banda-tinta: #eaf5ee; --banda-tinta-2: #a9c8b6;
+  --marca: #117642; --marca-tinta: #ffffff; --marca-suave: #dfeee5;
+  --etiqueta: #f4c31f; --etiqueta-tinta: #1c1603; --etiqueta-suave: #fcf2cc;
+  --sube: #b8361b; --sube-suave: #fbe8e2; --poco: #2a5bb5; --poco-suave: #e6edfa; --baja: #117642; --baja-suave: #e0f1e7;
+  --aviso: #855600; --aviso-suave: #fcf1d4; --entrada: #fffbea; --velo: rgba(6, 18, 12, .5);
+  --g-agua: #7cc7d6; --g-mp: #2f8f5b; --g-esencia: #e39a2d; --g-pintura: #c64a86; --g-sub: #5d72b8; --g-otros: #a3aea8;
+  --f-titulo: 'Bricolage Grotesque', 'Arial Narrow', 'Helvetica Neue', system-ui, sans-serif;
+  --f-texto: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-dato: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --radio: 18px; --sombra-hoja: -24px 0 60px -24px rgba(0, 0, 0, .45);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --papel: #0b1611; --hoja: #12211a; --hoja-2: #0f1c16; --tinta: #e4eee8; --tinta-2: #a8bbb0; --tinta-3: #84978c;
+  --linea: #24372d; --linea-2: #36503f;
+  --banda: #0a271b; --banda-tinta: #e4f2e9; --banda-tinta-2: #97b9a5;
+  --marca: #52c487; --marca-tinta: #06200f; --marca-suave: #173527;
+  --etiqueta: #f4c31f; --etiqueta-tinta: #1c1603; --etiqueta-suave: #3a3110;
+  --sube: #ff8f78; --sube-suave: #3b1d16; --poco: #93b5ff; --poco-suave: #17264a; --baja: #6fd69c; --baja-suave: #143222;
+  --aviso: #f1c45d; --aviso-suave: #352a10; --entrada: #24230f; --velo: rgba(0, 0, 0, .6);
+  --g-agua: #5fb3c4; --g-mp: #3fae72; --g-esencia: #e9a640; --g-pintura: #db6aa0; --g-sub: #8396da; --g-otros: #7f8c85;
+  --sombra-hoja: -24px 0 60px -24px rgba(0, 0, 0, .8); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --papel: #0b1611; --hoja: #12211a; --hoja-2: #0f1c16; --tinta: #e4eee8; --tinta-2: #a8bbb0; --tinta-3: #84978c;
+  --linea: #24372d; --linea-2: #36503f;
+  --banda: #0a271b; --banda-tinta: #e4f2e9; --banda-tinta-2: #97b9a5;
+  --marca: #52c487; --marca-tinta: #06200f; --marca-suave: #173527;
+  --etiqueta: #f4c31f; --etiqueta-tinta: #1c1603; --etiqueta-suave: #3a3110;
+  --sube: #ff8f78; --sube-suave: #3b1d16; --poco: #93b5ff; --poco-suave: #17264a; --baja: #6fd69c; --baja-suave: #143222;
+  --aviso: #f1c45d; --aviso-suave: #352a10; --entrada: #24230f; --velo: rgba(0, 0, 0, .6);
+  --g-agua: #5fb3c4; --g-mp: #3fae72; --g-esencia: #e9a640; --g-pintura: #db6aa0; --g-sub: #8396da; --g-otros: #7f8c85;
+  --sombra-hoja: -24px 0 60px -24px rgba(0, 0, 0, .8); color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--papel); color: var(--tinta); font: 16px/1.5 var(--f-texto); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--banda); }
+body:has(dialog[open]) { overflow: hidden; }
+[hidden] { display: none !important; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; }
+.portada :focus-visible, .hoja-cabeza :focus-visible { outline-color: var(--etiqueta); }
+.envoltura { max-width: 1260px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.num { font-variant-numeric: tabular-nums; }
+.cuadricula { background-image: linear-gradient(color-mix(in srgb, var(--banda-tinta) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--banda-tinta) 7%, transparent) 1px, transparent 1px); background-size: 22px 22px; }
+
+/* Portada con pestañas de carpeta */
+.portada { background-color: var(--banda); color: var(--banda-tinta); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.portada-in { padding-block: 22px 0; display: grid; gap: 14px; }
+.marca { display: flex; align-items: center; gap: 12px; font: 800 15px/1 var(--f-titulo); letter-spacing: .12em; text-transform: uppercase; }
+.marca-sello { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--etiqueta); color: var(--etiqueta); font-size: 12px; letter-spacing: 0; }
+.marca small { display: block; margin-top: 4px; font: 500 12px/1.2 var(--f-texto); letter-spacing: .02em; text-transform: none; color: var(--banda-tinta-2); }
+h1 { margin: 8px 0 0; font: 800 clamp(34px, 7.4vw, 64px)/.98 var(--f-titulo); letter-spacing: -.02em; text-wrap: balance; max-width: 15ch; }
+h1 em { font-style: normal; color: var(--etiqueta); }
+.lema { margin: 0; color: var(--banda-tinta-2); max-width: 62ch; font-size: 17px; }
+.pestanas { display: flex; gap: 6px; margin-top: 12px; }
+.pestana { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 14px 14px 0 0; text-decoration: none; color: var(--banda-tinta); font-weight: 600; font-size: 16px; background: color-mix(in srgb, var(--banda-tinta) 12%, transparent); }
+.pestana svg { flex: none; }
+.pestana[aria-current="page"] { background: var(--papel); color: var(--tinta); }
+.pestana-formulas:not([aria-current="page"]) { background: var(--etiqueta); color: var(--etiqueta-tinta); }
+.pestana .cuenta { font: 600 12px/1 var(--f-dato); padding: 4px 6px; border-radius: 6px; background: color-mix(in srgb, currentColor 14%, transparent); }
+@media (max-width: 420px) { .pestana { padding: 11px 12px; font-size: 15px; } }
+
+/* General */
+main.envoltura { padding-block: 20px 120px; }
+.rejilla { display: grid; gap: 18px; }
+.col-entradas, .col-resultado { display: grid; gap: 18px; min-width: 0; align-content: start; }
+@media (min-width: 980px) {
+  main.envoltura { padding-bottom: 48px; }
+  .rejilla { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: start; }
+  .col-resultado { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); max-height: calc(100vh - 32px); overflow: auto; border-radius: var(--radio); overscroll-behavior: contain; }
+}
+.bloque { background: var(--hoja); border: 1px solid var(--linea); border-radius: var(--radio); padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.paso-cabeza { display: flex; align-items: center; gap: 12px; }
+.paso-n { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--banda); color: var(--banda-tinta); font: 800 17px/1 var(--f-titulo); }
+h2 { margin: 0; font: 800 24px/1.1 var(--f-titulo); letter-spacing: -.01em; text-wrap: balance; }
+.ayuda { margin: 0; color: var(--tinta-2); font-size: 15px; max-width: 62ch; }
+.chico { font-size: 14px; color: var(--tinta-2); }
+.etq { font: 600 11px/1.2 var(--f-texto); letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-3); }
+
+.boton { border: 0; border-radius: 12px; padding: 12px 18px; background: var(--marca); color: var(--marca-tinta); font-weight: 700; }
+.boton:disabled { opacity: .6; cursor: default; }
+.boton-claro { border: 1px solid var(--linea-2); background: var(--hoja); border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 600; }
+.boton-claro:hover { border-color: var(--marca); }
+.enlace { border: 0; background: none; padding: 0; color: var(--marca); font-weight: 600; font-size: 13px; text-decoration: underline; text-underline-offset: 2px; }
+.aviso { margin: 0; border-radius: 10px; padding: 10px 12px; background: var(--aviso-suave); color: var(--aviso); font-size: 14px; font-weight: 500; }
+
+/* Paso 1: dólar */
+.frase { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 18px; }
+.caja-dinero { display: inline-flex; align-items: center; gap: 4px; background: var(--entrada); border: 2px solid var(--linea-2); border-radius: 12px; padding: 4px 12px; }
+.caja-dinero:focus-within { border-color: var(--marca); }
+.caja-dinero span { color: var(--tinta-2); font-weight: 600; }
+.caja-dinero input { border: 0; background: transparent; outline: none; width: 5.4ch; font: 800 30px/1.1 var(--f-titulo); font-variant-numeric: tabular-nums; }
+input::placeholder { color: var(--tinta-3); opacity: .75; font-weight: 500; }
+
+/* Paso 2: materias primas */
+.buscar { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linea-2); background: var(--hoja-2); font-size: 16px; }
+.buscar:focus { outline: none; border-color: var(--marca); }
+.filtros { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.filtros button { flex: none; border: 1px solid var(--linea-2); background: transparent; border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 500; color: var(--tinta-2); }
+.filtros button[aria-pressed="true"] { background: var(--banda); border-color: var(--banda); color: var(--banda-tinta); }
+.cambiadas { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-cambio { display: inline-flex; align-items: center; gap: 6px; padding: 5px 6px 5px 10px; border-radius: 999px; background: var(--marca-suave); font-size: 13px; font-weight: 600; max-width: 100%; }
+.chip-cambio span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-cambio button { border: 0; background: transparent; width: 24px; height: 24px; border-radius: 50%; line-height: 1; color: var(--tinta-2); }
+.lista-mp { list-style: none; margin: 0; padding: 0; display: grid; }
+.mp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 0; border-top: 1px solid var(--linea); align-items: center; }
+.mp:first-child { border-top: 0; }
+.mp-nombre { font-weight: 600; overflow-wrap: anywhere; }
+.mp-nombre small { display: block; font-weight: 400; font-size: 13px; color: var(--tinta-3); }
+.mp-usos { border: 0; background: none; padding: 0; font-size: 13px; color: var(--tinta-3); text-decoration: underline; text-decoration-color: var(--etiqueta); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.mp-usos:hover { color: var(--tinta); }
+.mp-hoy { text-align: right; font-size: 13px; color: var(--tinta-2); white-space: nowrap; }
+.mp-hoy b { display: block; font: 600 15px/1.3 var(--f-dato); color: var(--tinta); }
+.mp-editar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.precio-nuevo { display: flex; align-items: center; gap: 4px; flex: 1 1 140px; min-width: 0; border: 1px solid var(--linea-2); border-radius: 10px; padding: 0 10px; background: var(--hoja-2); }
+.precio-nuevo:focus-within { border-color: var(--marca); background: var(--entrada); }
+.precio-nuevo span { color: var(--tinta-3); }
+.precio-nuevo input { flex: 1; width: 100%; min-width: 0; border: 0; background: transparent; outline: none; padding: 9px 0; font: 600 17px/1.2 var(--f-dato); }
+.moneda { display: inline-flex; border: 1px solid var(--linea-2); border-radius: 10px; overflow: hidden; }
+.moneda button { border: 0; background: transparent; padding: 8px 10px; font-size: 13px; font-weight: 700; color: var(--tinta-3); }
+.moneda button[aria-pressed="true"] { background: var(--banda); color: var(--banda-tinta); }
+.mp-delta { font: 600 14px/1 var(--f-dato); min-width: 6ch; text-align: right; }
+.mp.cambiada { background: linear-gradient(90deg, var(--marca-suave), transparent 75%); margin-inline: -20px; padding-inline: 20px; }
+.mp-liga { grid-column: 1 / -1; font-size: 13px; color: var(--tinta-3); }
+.mas { justify-self: start; }
+
+/* Paso 3: resultado */
+.resumen { display: grid; gap: 10px; }
+.resumen-barra { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--linea); }
+.resumen-barra span { display: block; height: 100%; transition: width .4s ease; }
+.rb-sube { background: var(--sube); } .rb-poco { background: var(--poco); } .rb-baja { background: var(--baja); }
+.cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cifra { border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; min-width: 0; }
+.cifra b { font: 800 30px/1 var(--f-titulo); font-variant-numeric: tabular-nums; }
+.cifra span { font-size: 13px; font-weight: 600; line-height: 1.25; }
+.cifra.sube { background: var(--sube-suave); color: var(--sube); }
+.cifra.poco { background: var(--poco-suave); color: var(--poco); }
+.cifra.baja { background: var(--baja-suave); color: var(--baja); }
+.titular { margin: 0; font-size: 16px; }
+.titular b { font-weight: 700; }
+.lista-pr { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pr { --c: var(--tinta-2); --cs: var(--hoja-2); border: 1px solid var(--linea); border-radius: 16px; padding: 14px 16px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; background: var(--hoja); min-width: 0; }
+.pr > * { min-width: 0; }
+.pr.sube { --c: var(--sube); --cs: var(--sube-suave); }
+.pr.poquito { --c: var(--poco); --cs: var(--poco-suave); }
+.pr.bajo { --c: var(--baja); --cs: var(--baja-suave); }
+.pr-arriba { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--cs); color: var(--c); font-size: 13px; font-weight: 700; }
+.familia { font: 500 11px/1.2 var(--f-dato); letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-3); }
+.pr-titulo { margin: 0; font: 700 19px/1.2 var(--f-texto); }
+.pr-nombre { border: 0; background: none; padding: 0; text-align: left; font: inherit; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 3px; text-underline-offset: 4px; transition: text-decoration-color .15s; }
+.pr-nombre:hover { text-decoration-color: var(--etiqueta); }
+.pr-costo { background: var(--cs); border-radius: 12px; padding: 10px 12px 12px; display: grid; gap: 6px; }
+.pr-cifras { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-family: var(--f-dato); font-variant-numeric: tabular-nums; }
+.pr-cifras .antes { color: var(--tinta-2); font-size: 16px; }
+.pr-cifras .flecha { color: var(--tinta-3); }
+.pr-cifras .ahora { font-size: 23px; font-weight: 600; color: var(--tinta); }
+.pr-cifras .dif { font-size: 14px; font-weight: 600; color: var(--c); }
+.pr-barras { display: grid; gap: 4px; }
+.pr-barras .b { display: block; height: 6px; border-radius: 999px; max-width: 100%; transition: width .35s ease; }
+.b-antes { background: var(--linea-2); } .b-ahora { background: var(--c); }
+.explica { margin: 0; font-size: 15px; }
+.porque ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.porque li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; font-size: 14px; }
+.pq-n { font-weight: 600; overflow-wrap: anywhere; }
+.pq-m { font: 600 14px/1.4 var(--f-dato); color: var(--c); text-align: right; white-space: nowrap; }
+.pq-d { grid-column: 1 / -1; color: var(--tinta-2); font-size: 13px; }
+.porque li.mas-motivos { display: block; color: var(--tinta-3); font-size: 13px; }
+.escala { margin: 0; font-size: 13px; color: var(--tinta-2); }
+.venta { display: grid; gap: 8px; border-top: 1px dashed var(--linea-2); padding-top: 12px; }
+.venta-fila { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--tinta-2); }
+.caja { display: inline-flex; align-items: center; gap: 4px; width: 132px; border: 1px solid var(--linea-2); border-radius: 10px; padding: 0 10px; background: var(--hoja-2); }
+.caja:focus-within { border-color: var(--marca); background: var(--entrada); }
+.caja span { color: var(--tinta-3); }
+.caja input { width: 100%; min-width: 0; border: 0; background: transparent; outline: none; padding: 8px 0; font: 600 17px/1.2 var(--f-dato); }
+.venta-res { display: grid; gap: 2px; }
+.vr-etq { font-size: 13px; color: var(--tinta-2); }
+.nuevo-precio { font: 800 30px/1.05 var(--f-titulo); color: var(--c); font-variant-numeric: tabular-nums; }
+.vr-nota { font-size: 13px; color: var(--tinta-2); }
+.ojo { margin: 0; font-size: 13px; color: var(--aviso); }
+.boton-formula { justify-self: start; display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px 10px 12px; border: 0; border-radius: 12px; background: var(--etiqueta); color: var(--etiqueta-tinta); text-align: left; box-shadow: 0 2px 0 rgba(28, 22, 3, .35); transition: transform .12s ease, box-shadow .12s ease; }
+.boton-formula:hover { transform: translateY(-1px); box-shadow: 0 4px 0 rgba(28, 22, 3, .35); }
+.boton-formula:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(28, 22, 3, .35); }
+.boton-formula b { display: block; font-size: 15px; line-height: 1.15; }
+.boton-formula small { display: block; font-size: 12px; opacity: .8; }
+.vacio { display: grid; gap: 12px; }
+.ejemplo-etiqueta { justify-self: start; font: 600 11px/1 var(--f-dato); letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-3); }
+.banda-ejemplo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-radius: 10px; padding: 10px 12px; background: var(--poco-suave); color: var(--poco); font-size: 14px; font-weight: 600; }
+.quietos { margin: 0; font-size: 14px; color: var(--tinta-3); }
+
+/* Vista de fórmulas */
+.leyenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--tinta-2); }
+.leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.leyenda b { color: var(--tinta); font: 600 13px var(--f-dato); }
+.cuenta-fichas { margin: 0; font-size: 14px; color: var(--tinta-3); }
+.lista-fichas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.lista-fichas li { display: grid; min-width: 0; }
+.ficha { width: 100%; display: grid; gap: 8px; align-content: start; text-align: left; padding: 14px; border: 1px solid var(--linea); border-radius: 14px; background: var(--hoja); transition: border-color .15s, box-shadow .15s; }
+.ficha:hover { border-color: var(--etiqueta); box-shadow: 0 0 0 3px var(--etiqueta-suave); }
+.ficha-nombre { font-weight: 700; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+.ficha-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; font: 500 12px/1.4 var(--f-dato); color: var(--tinta-2); }
+.ficha-lleva { font-size: 13px; color: var(--tinta-2); }
+.ficha-lleva b { color: var(--tinta); }
+.ficha-abrir { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.ficha-abrir i { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--etiqueta); color: var(--etiqueta-tinta); font-style: normal; }
+.sello { justify-self: start; display: inline-block; padding: 3px 8px; border-radius: 6px; background: var(--etiqueta-suave); color: var(--aviso); font-size: 12px; font-weight: 700; }
+.barra-comp { display: flex; width: 100%; height: 10px; border-radius: 999px; overflow: hidden; background: var(--linea); }
+.barra-comp > span { display: block; height: 100%; }
+.barra-comp > span + span { box-shadow: -1px 0 0 var(--hoja); }
+.barra-comp.grande { height: 20px; border-radius: 6px; }
+
+/* Cómo saca las cuentas y pie */
+.como { padding-block: 0 24px; }
+.como details { background: var(--hoja); border: 1px solid var(--linea); border-radius: var(--radio); padding: 14px 20px; }
+.como summary { font-weight: 700; cursor: pointer; }
+.como ul { margin: 10px 0 0; padding-left: 20px; color: var(--tinta-2); display: grid; gap: 6px; max-width: 72ch; }
+.pie { padding-block: 0 32px; color: var(--tinta-3); font-size: 13px; display: grid; gap: 10px; }
+.confirmar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Barra de abajo en celular */
+.barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: var(--banda); color: var(--banda-tinta); display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 -6px 20px rgba(0, 0, 0, .18); transform: translateY(0); transition: transform .25s ease; }
+.barra.oculta { transform: translateY(110%); }
+.barra p { margin: 0; font-size: 14px; line-height: 1.3; }
+.barra b { font: 800 18px/1 var(--f-titulo); }
+.barra button { flex: none; border: 0; border-radius: 10px; padding: 10px 14px; background: var(--etiqueta); color: var(--etiqueta-tinta); font-weight: 700; }
+@media (min-width: 980px) { .barra { display: none; } }
+
+/* Aviso flotante */
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 60; transform: translateX(-50%); width: max-content; max-width: min(520px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 12px; background: var(--tinta); color: var(--papel); font-size: 14px; font-weight: 500; box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .45); }
+@media (min-width: 980px) { .toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); } }
+
+/* Hoja de fórmula */
+.hoja { padding: 0; border: 0; margin: 0 0 0 auto; width: min(680px, 100vw); max-width: 100vw; height: 100vh; height: 100dvh; max-height: none; background: var(--hoja); color: var(--tinta); box-shadow: var(--sombra-hoja); overflow: hidden; }
+.hoja[open] { animation: hoja-entra .28s ease both; }
+.hoja::backdrop { background: var(--velo); }
+@keyframes hoja-entra { from { transform: translateX(48px); opacity: .3; } to { transform: none; opacity: 1; } }
+@keyframes hoja-sube { from { transform: translateY(40px); opacity: .3; } to { transform: none; opacity: 1; } }
+.hoja-marco { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+.hoja-cabeza { position: relative; background-color: var(--banda); color: var(--banda-tinta); padding: calc(env(safe-area-inset-top, 0px) + 18px) max(20px, env(safe-area-inset-right, 0px)) 18px max(20px, env(safe-area-inset-left, 0px)); display: grid; gap: 6px; }
+.hoja-pestana { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font: 600 11px/1 var(--f-dato); letter-spacing: .14em; padding: 6px 8px; border-radius: 6px; background: var(--etiqueta); color: var(--etiqueta-tinta); }
+.hoja-familia { margin: 4px 0 0; font: 500 12px/1.2 var(--f-dato); letter-spacing: .08em; text-transform: uppercase; color: var(--banda-tinta-2); }
+.hoja-cabeza h2 { font-size: clamp(24px, 4.2vw, 32px); padding-right: 48px; overflow-wrap: anywhere; }
+.hoja-sello { margin: 0; justify-self: start; padding: 4px 10px; border-radius: 8px; background: var(--etiqueta); color: var(--etiqueta-tinta); font-size: 13px; font-weight: 600; }
+.cerrar { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(12px, env(safe-area-inset-right, 0px)); width: 42px; height: 42px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--banda-tinta) 35%, transparent); background: transparent; color: var(--banda-tinta); font-size: 24px; line-height: 1; }
+.cerrar:hover { background: color-mix(in srgb, var(--banda-tinta) 12%, transparent); }
+.hoja-cuerpo { overflow: auto; overscroll-behavior: contain; padding: 18px max(20px, env(safe-area-inset-right, 0px)) 28px max(20px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; }
+.hoja-cuerpo > * { min-width: 0; }
+.hoja-pie { border-top: 1px solid var(--linea); padding: 12px max(20px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); display: grid; gap: 8px; background: var(--hoja); }
+.pie-botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pie-nota { margin: 0; font-size: 13px; color: var(--tinta-2); }
+.hoja-aviso { margin: 0; border-radius: 12px; padding: 12px 14px; background: var(--etiqueta-suave); color: var(--tinta); font-size: 14px; }
+.hoja-error { margin: 0; border-radius: 12px; padding: 10px 12px; background: var(--sube-suave); color: var(--sube); font-size: 14px; font-weight: 600; }
+@media (max-width: 680px) { .hoja { width: 100vw; } .hoja[open] { animation-name: hoja-sube; } }
+@media (prefers-reduced-motion: reduce) { .hoja[open] { animation: none; } }
+
+.claves-caja { container-type: inline-size; }
+.claves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.clave { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; align-content: start; min-width: 0; }
+.clave > span { font-size: 12px; font-weight: 600; color: var(--tinta-3); }
+.clave b { font: 600 19px/1.2 var(--f-dato); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.clave small { font-size: 12px; color: var(--tinta-2); }
+.clave.fuerte { background: var(--etiqueta-suave); border-color: transparent; }
+.clave .f-input { margin-top: 2px; }
+@container (max-width: 480px) {
+  .claves { grid-template-columns: minmax(0, 1fr); }
+  .clave { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; }
+  .clave > span { grid-column: 1; }
+  .clave b, .clave .f-input { grid-column: 2; grid-row: 1; text-align: right; }
+  .clave small { grid-column: 1 / -1; }
+}
+.comp { display: grid; gap: 8px; }
+.comp-fila { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 13px; color: var(--tinta-2); }
+.comp-nota { margin: 0; font-size: 14px; color: var(--tinta-2); max-width: 62ch; }
+.comp-nota b { color: var(--tinta); }
+
+.tabla { container-type: inline-size; display: grid; }
+.fila { --gc: var(--g-otros); display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, .9fr) minmax(0, 1.05fr) minmax(0, .9fr) minmax(0, .75fr); gap: 4px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linea); font-size: 14px; }
+.fila.cabeza { padding-block: 0 8px; border-top: 0; }
+.fila.cabeza > span { font: 600 11px/1.2 var(--f-texto); letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-3); }
+.fila.cabeza > span:not(:first-child) { text-align: right; }
+.fila.total { border-top: 2px solid var(--tinta); font-weight: 700; }
+.fila.subio { background: linear-gradient(90deg, var(--sube-suave), transparent 85%); }
+.fila.bajo-p { background: linear-gradient(90deg, var(--baja-suave), transparent 85%); }
+.fila.g-agua { --gc: var(--g-agua); } .fila.g-mp { --gc: var(--g-mp); } .fila.g-esencia { --gc: var(--g-esencia); } .fila.g-pintura { --gc: var(--g-pintura); } .fila.g-sub { --gc: var(--g-sub); }
+.f-nombre { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-items: baseline; }
+.f-punto { width: 10px; height: 10px; border-radius: 3px; background: var(--gc); align-self: center; }
+.f-nombre > span { font-weight: 600; overflow-wrap: anywhere; }
+.f-nombre small { grid-column: 2; font-size: 12px; color: var(--tinta-3); }
+.f-nombre .enlace { grid-column: 2; justify-self: start; }
+.f-dato { font: 400 13px/1.35 var(--f-dato); font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.f-dato b { font-weight: 600; font-size: 14px; }
+.f-dato s { color: var(--tinta-3); }
+.f-dato .falta { color: var(--aviso); font-weight: 600; font-family: var(--f-texto); }
+.f-mini { display: block; height: 4px; margin-top: 4px; border-radius: 999px; background: var(--linea); overflow: hidden; }
+.f-mini > span { display: block; height: 100%; background: var(--gc); }
+.fila.editando { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.15fr) minmax(0, .95fr) minmax(0, .9fr) 40px; }
+.f-input { display: flex; align-items: center; gap: 4px; min-width: 0; border: 1px solid var(--linea-2); border-radius: 8px; padding: 0 8px; background: var(--entrada); }
+.f-input:focus-within { border-color: var(--marca); }
+.f-input:has(input[aria-invalid="true"]) { border-color: var(--sube); }
+.f-input input { width: 100%; min-width: 0; border: 0; background: transparent; outline: none; padding: 7px 0; font: 600 14px/1.2 var(--f-dato); text-align: right; }
+.f-input span { font: 500 12px var(--f-dato); color: var(--tinta-3); }
+.quitar { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--linea-2); background: var(--hoja); color: var(--tinta-2); font-size: 18px; line-height: 1; justify-self: end; }
+.quitar:hover { border-color: var(--sube); color: var(--sube); }
+@container (max-width: 540px) {
+  .fila, .fila.editando { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
+  .fila.editando { align-items: center; }
+  .fila.editando { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 40px; }
+  .fila .f-nombre { grid-column: 1 / -1; margin-bottom: 4px; }
+  .fila.cabeza { display: none; }
+  .f-dato { text-align: left; }
+  .f-dato::before, .f-input::before { content: attr(data-et); }
+  .f-dato::before { display: block; margin-bottom: 2px; font: 600 10px/1.2 var(--f-texto); letter-spacing: .05em; text-transform: uppercase; color: var(--tinta-3); }
+  .f-input::before { display: none; }
+  .fila.total .f-nombre { margin-bottom: 0; }
+}
+.acciones-editor { display: flex; flex-wrap: wrap; gap: 8px; }
+.picker { border: 2px solid var(--etiqueta); border-radius: 14px; padding: 12px; display: grid; gap: 8px; background: var(--etiqueta-suave); }
+.picker-cabeza { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+.picker-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.picker-lista button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; text-align: left; padding: 8px 10px; border: 1px solid var(--linea); border-radius: 10px; background: var(--hoja); }
+.picker-lista button:hover { border-color: var(--marca); }
+.picker-lista b { font-weight: 600; overflow-wrap: anywhere; }
+.picker-lista small { color: var(--tinta-3); font-size: 12px; }
+.picker-lista .p-precio { font: 500 13px var(--f-dato); color: var(--tinta-2); text-align: right; }
+
+/* Exportar información: botón grande en la portada y al final del resultado, y una hoja donde se escoge qué productos van en el PDF. */
+.exportar { justify-self: start; display: inline-flex; align-items: center; gap: 14px; min-height: 64px; max-width: 100%; padding: 12px 22px 12px 12px; border: 0; border-radius: 16px; background: var(--banda-tinta); color: var(--banda); text-align: left; box-shadow: 0 3px 0 rgba(0, 0, 0, .28); transition: transform .12s ease, box-shadow .12s ease; }
+.exportar:hover { transform: translateY(-1px); box-shadow: 0 5px 0 rgba(0, 0, 0, .28); }
+.exportar:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0, 0, 0, .28); }
+.exportar-icono { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: var(--banda); color: var(--etiqueta); }
+.exportar b { display: block; font: 800 22px/1.1 var(--f-titulo); letter-spacing: -.01em; }
+.exportar small { display: block; margin-top: 3px; font-size: 14px; font-weight: 500; line-height: 1.3; opacity: .82; }
+.exportar-abajo { justify-self: stretch; background: var(--banda); color: var(--banda-tinta); border: 1px solid var(--linea-2); }
+.exportar-abajo .exportar-icono { background: var(--etiqueta); color: var(--etiqueta-tinta); }
+@media (max-width: 560px) { .exportar { justify-self: stretch; } .exportar b { font-size: 20px; } }
+.exp-resumen { display: flex; flex-wrap: wrap; gap: 6px; }
+.exp-dato { padding: 5px 10px; border-radius: 999px; background: var(--marca-suave); font-size: 13px; font-weight: 600; }
+.exp-cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.exp-cabeza h3 { margin: 0; font: 800 19px/1.2 var(--f-titulo); }
+.exp-lista { list-style: none; margin: 0; padding: 0; display: grid; }
+.exp-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linea); }
+.exp-item:first-child { border-top: 0; }
+.exp-nombre { min-width: 0; }
+.exp-nombre b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.exp-nombre small { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 2px; font-size: 12px; color: var(--tinta-3); }
+.exp-tag { font-weight: 700; }
+.exp-tag.sube { color: var(--sube); } .exp-tag.poquito { color: var(--poco); } .exp-tag.bajo { color: var(--baja); } .exp-tag.formula { color: var(--aviso); }
+.exp-item.fuera .exp-nombre { opacity: .55; }
+.exp-item.fuera .exp-nombre b { text-decoration: line-through; }
+.exp-quitar { white-space: nowrap; }
+.exp-item.fuera .exp-quitar { border-color: var(--marca); color: var(--marca); }
+.boton-grande { padding: 14px 24px; font-size: 17px; }
+/* «Quitar del PDF» en cada producto del resultado y en la hoja de fórmula */
+.pr-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pr-marcas { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chip-pdf { display: inline-block; padding: 3px 10px; border-radius: 999px; border: 1px dashed var(--linea-2); background: var(--hoja-2); color: var(--tinta-2); font-size: 13px; font-weight: 700; }
+.boton-pdf { padding: 9px 14px; }
+.pr.fuera-pdf { border-style: dashed; border-color: var(--linea-2); }
+.pr.fuera-pdf > :not(.pr-acciones):not(.pr-arriba) { opacity: .6; }
+.pr.fuera-pdf .boton-pdf { border-color: var(--marca); color: var(--marca); }
+.sello-pdf { border: 1px dashed var(--linea-2); background: var(--hoja-2); color: var(--tinta-2); }
+/* Borrar una fórmula: botón discreto, confirmación roja y sello en las borradas */
+.boton-borrar { margin-left: auto; color: var(--sube); }
+.boton-borrar:hover { border-color: var(--sube); }
+.boton-peligro { background: var(--sube); color: var(--hoja); }
+.sello-borrada { background: var(--sube-suave); color: var(--sube); }
+@media (prefers-reduced-motion: reduce) { .exportar { transition: none; } }
+
+@keyframes entra { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.pr.nueva { animation: entra .35s ease both; }
+@media (prefers-reduced-motion: reduce) { .pr.nueva { animation: none; } .barra, .resumen-barra span, .pr-barras .b, .boton-formula { transition: none; } }
+
+/* ---------- Versión conectada a Supabase ---------- */
+select, textarea { font: inherit; color: inherit; }
+
+/* Pantalla de entrada: la misma franja verde cuadriculada de la portada */
+.entrada { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: calc(env(safe-area-inset-top, 0px) + 28px) max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px)); background-color: var(--banda); color: var(--banda-tinta); }
+.entrada-caja { width: min(440px, 100%); display: grid; gap: 18px; }
+.entrada h1 { max-width: none; font-size: clamp(34px, 9vw, 48px); }
+.tarjeta-entrada { background: var(--hoja); color: var(--tinta); border-radius: var(--radio); padding: 22px; display: grid; gap: 14px; box-shadow: 0 28px 60px -30px rgba(0, 0, 0, .65); }
+.tarjeta-entrada form { display: grid; gap: 14px; }
+.tarjeta-entrada h2 { font-size: 22px; }
+.tarjeta-entrada .boton { width: 100%; padding: 14px 18px; font-size: 16px; }
+.entrada-ligas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }
+.entrada-ligas .enlace { font-size: 14px; }
+.entrada-msg { margin: 0; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 600; }
+.entrada-msg.mal { background: var(--sube-suave); color: var(--sube); }
+.entrada-msg.bien { background: var(--baja-suave); color: var(--baja); }
+.entrada-pie { margin: 0; color: var(--banda-tinta-2); font-size: 13px; }
+.entrada code { font: 500 13px var(--f-dato); background: var(--hoja-2); padding: 1px 5px; border-radius: 5px; }
+.cargando { margin: 0; display: flex; align-items: center; gap: 12px; color: var(--tinta-2); font-weight: 600; }
+.giro { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--linea); border-top-color: var(--marca); animation: giro .8s linear infinite; }
+@keyframes giro { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .giro { animation-duration: 2.4s; } }
+.campo { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--tinta-2); min-width: 0; }
+.campo input, .campo select { width: 100%; min-width: 0; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--linea-2); background: var(--hoja-2); font-size: 16px; font-weight: 500; color: var(--tinta); }
+.campo input:focus, .campo select:focus { outline: none; border-color: var(--marca); background: var(--entrada); }
+
+/* Quién entró, si ya se guardó, y salir */
+.arriba { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.sesion { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 10px; font-size: 14px; }
+.sesion-quien { display: grid; line-height: 1.25; text-align: right; }
+.sesion-quien b { font-weight: 600; overflow-wrap: anywhere; }
+.sesion-quien small { color: var(--banda-tinta-2); font-size: 12px; }
+.nube { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--banda-tinta-2); }
+.nube::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #52c487; }
+.nube.guardando::before { background: var(--etiqueta); }
+.nube.mal { color: var(--etiqueta); }
+.nube.mal::before { background: #ff8f78; }
+.boton-banda { display: inline-flex; align-items: center; gap: 6px; border: 1px solid color-mix(in srgb, var(--banda-tinta) 35%, transparent); background: transparent; color: var(--banda-tinta); border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 600; }
+.boton-banda:hover { background: color-mix(in srgb, var(--banda-tinta) 12%, transparent); }
+.boton-banda .cuenta { border-radius: 999px; padding: 2px 7px; background: var(--etiqueta); color: var(--etiqueta-tinta); font: 700 12px/1.2 var(--f-dato); }
+@media (max-width: 560px) { .sesion { justify-content: flex-start; } .sesion-quien { text-align: left; } }
+
+/* Agregar materias o fórmulas, y guardar precios de hoy */
+.agregar { border: 1px dashed var(--linea-2); border-radius: 14px; padding: 10px 14px; }
+.agregar summary { cursor: pointer; font-weight: 700; color: var(--marca); }
+.agregar form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); align-items: end; gap: 10px; margin-top: 12px; }
+.agregar .campo-ancho { grid-column: 1 / -1; }
+.oficializar { display: grid; gap: 8px; border-radius: 12px; padding: 12px; background: var(--etiqueta-suave); }
+.oficializar p { margin: 0; font-size: 14px; }
+
+/* Nombre y familia mientras se edita una fórmula */
+.ident { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+
+/* Historial de una fórmula */
+.historia { border-top: 1px solid var(--linea); padding-top: 12px; }
+.historia summary { cursor: pointer; font-weight: 700; }
+.historia ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; }
+.historia li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--linea); font-size: 14px; }
+.historia li:first-child { border-top: 0; }
+.historia li > span { min-width: 0; overflow-wrap: anywhere; }
+.historia small { display: block; color: var(--tinta-3); font-size: 12px; }
+
+/* Usuarios */
+.usuarios { list-style: none; margin: 0; padding: 0; display: grid; }
+.usuario-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--linea); }
+.usuario-fila:first-child { border-top: 0; }
+.usuario-fila b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.usuario-fila small { display: block; color: var(--tinta-3); font-size: 13px; overflow-wrap: anywhere; }
+.usuario-fila select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--linea-2); background: var(--hoja-2); font-size: 14px; font-weight: 600; }
+.usuario-fila.pendiente { margin-inline: -20px; padding-inline: 20px; background: linear-gradient(90deg, var(--etiqueta-suave), transparent 85%); }
+.roles { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; color: var(--tinta-2); }
+</style>
+</head>
+<body>
+<div id="entrada" class="entrada cuadricula">
+  <div class="entrada-caja">
+    <div class="marca"><span class="marca-sello">S&amp;F</span><span>SANFON <small>S&amp;F Industria de la Limpieza</small></span></div>
+    <h1>Calculadora de <em>precios</em></h1>
+    <div class="tarjeta-entrada" id="entrada-tarjeta" aria-live="polite"><p class="cargando"><span class="giro" aria-hidden="true"></span>Cargando…</p></div>
+    <p class="entrada-pie">Solo para el equipo de S&amp;F. Lo que escribes se guarda en tu cuenta y lo ves igual en cualquier teléfono o computadora.</p>
+  </div>
+</div>
+<div id="app" hidden>
+<header class="portada cuadricula">
+  <div class="envoltura portada-in">
+    <div class="arriba">
+      <div class="marca"><span class="marca-sello">S&amp;F</span><span>SANFON <small>S&amp;F Industria de la Limpieza</small></span></div>
+      <div class="sesion" id="sesion"></div>
+    </div>
+    <h1>Si sube la materia prima, <em>¿a cuánto vendes?</em></h1>
+    <p class="lema">Escribe el dólar y lo que te van a costar tus materias primas. La calculadora revisa tus <span data-cuantos>149</span> fórmulas, te explica qué productos te salen más caros y por qué, y te dice a qué precio venderlos para no perder tu margen.</p>
+    <button class="exportar" type="button" id="exportar"><span class="exportar-icono"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg></span><span><b>Exportar información</b><small>Un PDF con todos tus cambios, listo para enviar</small></span></button>
+    <nav class="pestanas" aria-label="Secciones">
+      <a class="pestana" id="tab-precios" href="#precios" aria-current="page">Calcular precios</a>
+      <a class="pestana pestana-formulas" id="tab-formulas" href="#formulas"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3"/><path d="M7.3 14h9.4"/></svg>Fórmulas <span class="cuenta" data-cuantos>149</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="envoltura">
+  <div id="vista-precios">
+    <div class="rejilla">
+      <div class="col-entradas">
+        <section class="bloque" id="paso-dolar" aria-labelledby="t-dolar">
+          <div class="paso-cabeza"><span class="paso-n">1</span><h2 id="t-dolar">El dólar</h2></div>
+          <p class="frase"><label for="dolar">Voy a pagar el dólar a</label> <span class="caja-dinero"><span>$</span><input id="dolar" inputmode="decimal" autocomplete="off" placeholder="18.30"></span> <span>pesos.</span> <button class="boton-claro" type="button" id="mas-30">+ 30 centavos</button></p>
+          <p class="ayuda">Si pagas a 30 días, súmale unos centavos al de hoy. Solo cuenta para las materias primas que pagas en dólares.</p>
+          <p class="aviso" id="falta-dolar" hidden></p>
+        </section>
+
+        <section class="bloque" id="paso-precios" aria-labelledby="t-precios">
+          <div class="paso-cabeza"><span class="paso-n">2</span><h2 id="t-precios">Los precios nuevos</h2></div>
+          <p class="ayuda">Busca la materia prima y escribe lo que te va a costar ahora, por kilo o por litro. Si la pagas en dólares, toca «USD» y escribe el precio en dólares. Las que no toques se quedan con el precio de hoy.</p>
+          <div class="cambiadas" id="cambiadas" aria-live="polite"></div>
+          <div class="oficializar" id="oficializar" hidden></div>
+          <input class="buscar" id="buscar" type="search" placeholder="Busca: sosa, esencia, pintura…" autocomplete="off" aria-label="Buscar materia prima">
+          <div class="filtros" id="filtros" role="group" aria-label="Grupo de materias primas"></div>
+          <ul class="lista-mp" id="lista-mp"></ul>
+          <button class="boton-claro mas" type="button" id="ver-todas">Ver todas</button>
+          <details class="agregar" id="agregar-materia" hidden>
+            <summary>+ Agregar una materia prima nueva</summary>
+            <form id="f-materia" autocomplete="off">
+              <label class="campo campo-ancho">Nombre<input name="nombre" required maxlength="120" placeholder="Ej. SOSA EN ESCAMAS"></label>
+              <label class="campo">Grupo<select name="grupo"><option>Materia prima</option><option>Esencia</option><option value="Pintura (colorante)">Pintura</option><option>Subproducto</option><option>Otros</option></select></label>
+              <label class="campo">Se compra por<select name="unidad"><option value="kg">kilo</option><option value="L">litro</option></select></label>
+              <label class="campo">Precio de hoy (pesos)<input name="precio" inputmode="decimal" placeholder="opcional"></label>
+              <button class="boton" type="submit">Agregar</button>
+            </form>
+          </details>
+        </section>
+      </div>
+
+      <div class="col-resultado">
+        <section class="bloque" id="paso-resultado" aria-labelledby="t-resultado">
+          <div class="paso-cabeza"><span class="paso-n">3</span><h2 id="t-resultado">Qué productos subir</h2></div>
+          <div class="resumen">
+            <div class="resumen-barra" aria-hidden="true"><span class="rb-sube" id="rb-sube"></span><span class="rb-poco" id="rb-poco"></span><span class="rb-baja" id="rb-baja"></span></div>
+            <div class="cifras">
+              <div class="cifra sube"><b class="num" id="n-sube">0</b><span>Súbeles el precio</span></div>
+              <div class="cifra poco"><b class="num" id="n-poco">0</b><span>Subieron poquito</span></div>
+              <div class="cifra baja"><b class="num" id="n-baja">0</b><span>Bajaron de costo</span></div>
+            </div>
+          </div>
+          <p class="titular" id="titular" hidden></p>
+          <div class="banda-ejemplo" id="banda-ejemplo" hidden><span id="texto-ejemplo">Es un ejemplo.</span><button class="boton-claro" type="button" id="quitar-ejemplo">Quitar ejemplo</button></div>
+          <div class="vacio" id="vacio">
+            <p class="ayuda">Todavía no cambias ningún precio. Cuando escribas uno, aquí salen los productos que lo usan, cuánto les sube el costo, por qué, y en cuánto venderlos. Se verá así:</p>
+            <span class="ejemplo-etiqueta">Así se verá (ejemplo)</span>
+            <ul class="lista-pr" id="muestra"></ul>
+            <button class="boton" type="button" id="probar">Probar con un ejemplo</button>
+          </div>
+          <ul class="lista-pr" id="lista-pr"></ul>
+          <button class="boton-claro mas" type="button" id="ver-todos-pr" hidden>Ver todos</button>
+          <p class="quietos" id="quietos"></p>
+          <button class="exportar exportar-abajo" type="button" id="exportar-2" hidden><span class="exportar-icono"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg></span><span><b>Exportar información</b><small>Baja estos resultados en PDF para enviarlos</small></span></button>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="vista-formulas" hidden>
+    <section class="bloque" aria-labelledby="t-formulas">
+      <h2 id="t-formulas">Las fórmulas de tus <span data-cuantos>149</span> productos</h2>
+      <p class="ayuda">Toca un producto para ver su hoja de fórmula: qué lleva, cuánto de cada cosa y cuánto cuesta hacerlo. Si algo no cuadra con tu libro, ahí mismo la puedes corregir.</p>
+      <details class="agregar" id="agregar-formula" hidden>
+        <summary>+ Nueva fórmula</summary>
+        <form id="f-formula" autocomplete="off">
+          <label class="campo campo-ancho">Nombre del producto<input name="nombre" required maxlength="120" placeholder="Ej. SUAVIZANTE LAVANDA"></label>
+          <label class="campo">Familia<input name="familia" list="lista-familias" maxlength="60" placeholder="Ej. SUAVIZANTES"></label>
+          <button class="boton" type="submit">Crear y escribir lo que lleva</button>
+        </form>
+      </details>
+      <datalist id="lista-familias"></datalist>
+      <input class="buscar" id="buscar-pr" type="search" placeholder="Busca un producto o un ingrediente: suavizante, sosa, lavanda…" autocomplete="off" aria-label="Buscar producto o ingrediente">
+      <div class="filtros" id="filtros-pr" role="group" aria-label="Familia de productos"></div>
+      <ul class="leyenda" aria-label="Colores de la barra: en qué se va el costo">
+        <li><i style="background:var(--g-agua)"></i>Agua</li>
+        <li><i style="background:var(--g-mp)"></i>Materias primas</li>
+        <li><i style="background:var(--g-esencia)"></i>Esencias</li>
+        <li><i style="background:var(--g-pintura)"></i>Pinturas</li>
+        <li><i style="background:var(--g-sub)"></i>Subproductos</li>
+        <li><i style="background:var(--g-otros)"></i>Otros</li>
+      </ul>
+      <p class="cuenta-fichas" id="cuenta-fichas"></p>
+      <ul class="lista-fichas" id="fichas"></ul>
+    </section>
+  </div>
+
+  <section class="como">
+    <details>
+      <summary>Cómo saca las cuentas</summary>
+      <ul>
+        <li>Usa las fórmulas del libro «FORMULARIO S &amp; F INDUSTRIA» (cargadas el 25 de noviembre de 2026): lo que lleva cada lote y cuánto rinde. Las que se corrigen aquí dicen «Corregida» y guardan cómo venían en el libro.</li>
+        <li>El «precio de hoy» de cada materia prima, pintura y esencia es su precio de compra en SICAR (materias primas del 30 de noviembre y esencias del 2 de diciembre de 2026). Las que no vienen en SICAR conservan el precio del libro.</li>
+        <li>Lo que cuesta el lote = la suma de cada ingrediente: cantidad × su precio por kg o litro.</li>
+        <li>Costo por kg o litro = lo que cuesta el lote completo ÷ lo que rinde.</li>
+        <li>En «Por qué cambia», cada renglón es: cantidad que lleva el lote × lo que subió su precio ÷ lo que rinde el lote. La suma de los renglones da lo que subió el costo.</li>
+        <li>Para no perder tu margen, el precio sube en la misma proporción que el costo. Si el costo sube 5 %, súbele 5 % al precio y sigues ganando el mismo porcentaje que antes.</li>
+        <li>El precio recomendado se redondea hacia arriba al peso. Nunca te recomienda bajar: si el costo baja, deja tu precio y ganas más.</li>
+        <li>Si el costo sube menos de 1 %, todavía no te pide subir, para que no muevas precios por centavos.</li>
+        <li>Sirve igual para el kilo, el galón (3.785 litros) o la garrafa: escribe el precio de la presentación que quieras. Como el envase no sube, en presentaciones grandes el aumento queda un poco de sobra.</li>
+        <li>Da lo mismo si tu precio trae IVA o no: el porcentaje es igual.</li>
+      </ul>
+    </details>
+  </section>
+
+  <footer class="pie">
+    <span>El dólar, los precios nuevos y tus precios de venta se guardan en tu cuenta: los encuentras igual en cualquier teléfono o computadora donde entres. Las fórmulas y los precios de hoy son de todos: cuando un editor los cambia, todos lo ven al momento, y queda anotado quién lo hizo.</span>
+    <div class="confirmar" id="borrar-zona"></div>
+  </footer>
+</main>
+
+<nav class="barra oculta" id="barra" aria-label="Resumen">
+  <p id="barra-texto"></p>
+  <button type="button" id="barra-ver">Ver productos</button>
+</nav>
+
+<dialog class="hoja" id="hoja" aria-labelledby="hoja-nombre">
+  <div class="hoja-marco">
+    <div class="hoja-cabeza cuadricula">
+      <span class="hoja-pestana"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3"/><path d="M7.3 14h9.4"/></svg>HOJA DE FÓRMULA</span>
+      <p class="hoja-familia" id="hoja-familia"></p>
+      <h2 id="hoja-nombre">Fórmula</h2>
+      <p class="hoja-sello" id="hoja-sello" hidden></p>
+      <button class="cerrar" type="button" id="hoja-cerrar" aria-label="Cerrar la fórmula">×</button>
+    </div>
+    <div class="hoja-cuerpo" id="hoja-cuerpo"></div>
+    <div class="hoja-pie" id="hoja-pie"></div>
+  </div>
+</dialog>
+
+<dialog class="hoja" id="hoja-exportar" aria-labelledby="exp-titulo">
+  <div class="hoja-marco">
+    <div class="hoja-cabeza cuadricula">
+      <span class="hoja-pestana"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg>EXPORTAR INFORMACIÓN</span>
+      <h2 id="exp-titulo">Qué va en el PDF</h2>
+      <button class="cerrar" type="button" id="exp-cerrar" aria-label="Cerrar sin exportar">×</button>
+    </div>
+    <div class="hoja-cuerpo" id="exp-cuerpo"></div>
+    <div class="hoja-pie" id="exp-pie"></div>
+  </div>
+</dialog>
+
+<dialog class="hoja" id="hoja-usuarios" aria-labelledby="usu-titulo">
+  <div class="hoja-marco">
+    <div class="hoja-cabeza cuadricula">
+      <span class="hoja-pestana">USUARIOS</span>
+      <h2 id="usu-titulo">Quién puede entrar</h2>
+      <button class="cerrar" type="button" id="usu-cerrar" aria-label="Cerrar usuarios">×</button>
+    </div>
+    <div class="hoja-cuerpo" id="usu-cuerpo"></div>
+    <div class="hoja-pie"><p class="pie-nota">Para agregar a alguien, pásale la dirección de esta página y que toque «Crear una cuenta». Aparece aquí como «Pendiente» y tú le das su rol.</p></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+// Las cuentas de la calculadora. Es la misma regla que la plantilla de Excel y que
+// packages/reglas/src/costo.ts: costo por kg o litro = lote ÷ lo que rinde; para no
+// perder el margen, el precio sube en la misma proporción que el costo, redondeado
+// hacia arriba al peso, y nunca se recomienda bajar. Si al precio le falta menos del
+// 1 % para el margen, todavía no se pide subir.
+const Calculo = (() => {
+  const TOLERANCIA = 0.01;
+
+  // datos.mp: [nombre, grupo, unidad, precio (pesos, o null), liga (índice o −1)]
+  // cambios: { índice: { precio, moneda: 'MXN' | 'USD' } } · dolar: número o null
+  function costosDeMaterias(datos, cambios, dolar) {
+    const n = datos.mp.length;
+    const antes = new Array(n), ahora = new Array(n), faltaDolar = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = datos.mp[i][3] ?? 0; // sin precio cuenta como $0, igual que en el libro
+      antes[i] = p0; ahora[i] = p0;
+      const c = cambios[i];
+      if (!c || !Number.isFinite(c.precio)) continue;
+      if (c.moneda === 'USD') {
+        if (dolar > 0) ahora[i] = c.precio * dolar; else faltaDolar.push(i);
+      } else ahora[i] = c.precio;
+    }
+    for (let i = 0; i < n; i++) { const l = datos.mp[i][4]; if (l >= 0) { antes[i] = antes[l]; ahora[i] = ahora[l]; } }
+    return { antes, ahora, faltaDolar };
+  }
+
+  // datos.pr: [nombre, familia, rinde, [[materia, cantidad por lote], ...]]
+  function productos(datos, cambios, dolar) {
+    const { antes, ahora, faltaDolar } = costosDeMaterias(datos, cambios, dolar);
+    const lista = datos.pr.map(([nombre, familia, rinde, filas], i) => {
+      let a = 0, h = 0;
+      const motivos = new Map(), sinPrecio = new Set();
+      for (const [m, q] of filas) {
+        if (m < 0) continue;
+        a += q * antes[m]; h += q * ahora[m];
+        const d = q * (ahora[m] - antes[m]);
+        if (d !== 0) motivos.set(m, (motivos.get(m) ?? 0) + d);
+        const raiz = datos.mp[m][4] >= 0 ? datos.mp[m][4] : m;
+        if (datos.mp[raiz][3] === null && !cambios[raiz]) sinPrecio.add(raiz);
+      }
+      if (!(rinde > 0) || !(a > 0)) return { i, nombre, familia, valido: false };
+      return {
+        i, nombre, familia, valido: true, rinde,
+        costoAntes: a / rinde, costoAhora: h / rinde, razon: h / a,
+        motivos: [...motivos].map(([m, d]) => ({ m, porKg: d / rinde })).sort((x, y) => Math.abs(y.porKg) - Math.abs(x.porKg)),
+        sinPrecio: [...sinPrecio],
+      };
+    });
+    return { lista, faltaDolar };
+  }
+
+  // razon = costo ahora ÷ costo antes; precio = lo que cobra hoy (opcional).
+  function recomendacion(razon, precio, paso = 1) {
+    const cambio = razon - 1;
+    const conPrecio = Number.isFinite(precio) && precio > 0;
+    if (Math.abs(cambio) < 1e-9) return { estado: 'igual', cambio: 0, sugerido: conPrecio ? precio : null };
+    if (cambio < 0) return { estado: 'bajo', cambio, sugerido: conPrecio ? precio : null };
+    if (cambio <= TOLERANCIA + 1e-12) return { estado: 'poquito', cambio, sugerido: conPrecio ? precio : null };
+    if (!conPrecio) return { estado: 'sube', cambio, sugerido: null };
+    const exacto = precio * razon;
+    return { estado: 'sube', cambio, sugerido: Math.ceil(Math.round((exacto / paso) * 1e6) / 1e6) * paso, exacto };
+  }
+
+  return { productos, costosDeMaterias, recomendacion, TOLERANCIA };
+})();
+
+// Traduce a palabras claras los errores de Supabase (entrar, guardar, permisos, conexión).
+function mensajeDeError(e, porOmision) {
+  const code = String((e && (e.code || e.error_code)) || '');
+  const msg = String((e && (e.message || e.msg || e.error_description)) || '');
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(msg)) return 'No hay conexión con la base de datos. Revisa tu internet y vuelve a intentarlo.';
+  if (code === 'invalid_credentials' || /invalid login credentials/i.test(msg)) return 'El correo o la contraseña no coinciden.';
+  if (code === 'email_not_confirmed' || /email not confirmed/i.test(msg)) return 'Todavía no confirmas tu correo. Abre el mensaje que te mandamos (revisa también «spam») y luego entra.';
+  if (code === 'user_already_exists' || /already registered/i.test(msg)) return 'Ya hay una cuenta con ese correo. Entra con ella o recupera tu contraseña.';
+  if (code === 'weak_password' || /password should|at least \d+ characters/i.test(msg)) return 'La contraseña es muy débil: usa al menos 8 caracteres, con letras y números.';
+  if (code === 'same_password') return 'La contraseña nueva tiene que ser distinta de la anterior.';
+  if (code === 'email_address_not_authorized' || /email address not authorized/i.test(msg)) return 'Supabase todavía no puede mandar correos a esa dirección. Quien administra la calculadora tiene que desactivar «Confirm email» o poner un correo propio para los envíos (lo explica GUIA.md).';
+  if (code === 'over_email_send_rate_limit' || /email rate limit/i.test(msg)) return 'Ya se mandaron muchos correos en la última hora. Espera un rato y vuelve a intentarlo; si pasa seguido, quien administra la calculadora puede poner un correo propio para los envíos (GUIA.md).';
+  if (code.startsWith('over_') || /rate limit|too many/i.test(msg)) return 'Se hicieron muchos intentos seguidos. Espera unos minutos y vuelve a intentarlo.';
+  if (code === 'signup_disabled' || /signups not allowed/i.test(msg)) return 'Por ahora no se pueden crear cuentas nuevas. Pídele a un administrador que te dé acceso.';
+  if (code === 'email_address_invalid' || /unable to validate email|invalid format/i.test(msg)) return 'Ese correo no parece válido. Revísalo.';
+  if (code === 'PGRST205' || code === '42P01' || /could not find the table|does not exist/i.test(msg)) return 'La base de datos todavía no tiene las tablas de la calculadora: corre 01-esquema.sql y 02-datos.sql en Supabase (lo explica GUIA.md).';
+  if (code === 'PGRST301' || code === 'PGRST303' || /jwt/i.test(msg)) return 'Tu sesión venció. Toca «Salir» y vuelve a entrar.';
+  if (code === '42501' || /row-level security|permission denied/i.test(msg)) return 'Tu cuenta no tiene permiso para hacer esto. Pídele a un administrador que te dé el rol de editor.';
+  return porOmision || 'Algo salió mal. Vuelve a intentarlo.';
+}
+
+// ---------- La calculadora ----------
+// Arranca cuando alguien ya entró con su cuenta y se bajaron los datos de Supabase.
+// ctx = { sb, usuario, perfil, materias, formulas, escenario, aviso }
+function iniciarApp(ctx) {
+  'use strict';
+  const app = document.getElementById('app');
+  const sb = ctx.sb, uid = ctx.usuario.id, rol = ctx.perfil.rol;
+  const puedeEditar = rol === 'editor' || rol === 'admin', esAdmin = rol === 'admin';
+  // Los datos, con la misma forma que siempre usó la calculadora:
+  //   D.mp[i] = [nombre, grupo, unidad, precio de hoy (o null), liga: índice de la materia cuyo precio sigue, o −1]
+  //   D.pr[i] = [nombre, familia, rinde, [[índice de la materia o −1, cantidad por lote], ...]]
+  //   D.ed[i] = { antes: [rinde, filas], fecha } si se corrigió respecto al libro · D.bo[i] = { fecha } si está borrada
+  // Y además, por renglón: su id en la base (mpId, prId), su número de versión (verMp, verPr) y quién lo cambió al último.
+  const D = { mp: [], pr: [], ed: {}, bo: {}, libro: [], quien: [], ligaId: [], mpId: [], prId: [], verMp: [], verPr: [], iMp: new Map(), iPr: new Map() };
+
+  // ---------- Ayudas ----------
+  const $ = (s, r = document) => r.querySelector(s);
+  const dinero = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dineroCorto = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const pesos = (n) => dinero.format(n);
+  const pesosC = (n) => dineroCorto.format(n);
+  const monto = (n) => (Math.abs(n) < 0.005 ? 'menos de 1 centavo' : pesos(Math.abs(n)));
+  const pct = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';
+  const pctAbs = (x) => Math.abs(x * 100).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';
+  const parte = (x) => (!(x > 0) ? '0 %' : x < 0.001 ? 'menos de 0.1 %' : x < 0.1 ? (x * 100).toLocaleString('es-MX', { maximumFractionDigits: 1 }) + ' %' : Math.round(x * 100) + ' %');
+  const cant = (n) => (Number.isFinite(n) ? n.toLocaleString('es-MX', { maximumFractionDigits: 4 }) : '—');
+  const numero = (s) => { const t = String(s ?? '').replace(/[$\s,]/g, ''); if (t === '') return null; const n = Number(t); return Number.isFinite(n) && n >= 0 ? n : NaN; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const unidadDe = (m) => (D.mp[m] && D.mp[m][2] === 'L' ? 'litro' : 'kg');
+  const uCorta = (m) => (D.mp[m] && D.mp[m][2] === 'L' ? 'L' : 'kg');
+  const sinAcentos = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const fechaBonita = (iso) => { try { return new Date(iso + 'T12:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return iso; } };
+  const iguales = (a, b) => JSON.stringify([+a[0], a[1].map(([m, q]) => [m, +q])]) === JSON.stringify([+b[0], b[1].map(([m, q]) => [m, +q])]);
+  const ICONO = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3"/><path d="M7.3 14h9.4"/></svg>';
+  const titulo = (s) => { const t = String(s).toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
+
+  const GRUPOS = [['agua', 'Agua', 'el agua', 'es'], ['mp', 'Materias primas', 'las materias primas', 'son'], ['esencia', 'Esencias', 'las esencias', 'son'], ['pintura', 'Pinturas', 'las pinturas', 'son'], ['sub', 'Subproductos', 'los subproductos', 'son'], ['otros', 'Otros', 'lo demás (sal, botellas…)', 'es']];
+  const NOMBRE_GRUPO = Object.fromEntries(GRUPOS.map(([g, n]) => [g, n]));
+  function grupoDe(m) {
+    if (!(m >= 0) || !D.mp[m]) return 'otros';
+    const [n, g] = D.mp[m];
+    if (/^AGUA/.test(n)) return 'agua';
+    return g === 'Esencia' ? 'esencia' : g === 'Pintura (colorante)' ? 'pintura' : g === 'Materia prima' ? 'mp' : g === 'Subproducto' ? 'sub' : 'otros';
+  }
+
+  // ---------- Los datos de la base ----------
+  const fechaDe = (ts) => { const d = ts ? new Date(ts) : new Date(); return Number.isNaN(d.getTime()) ? hoyISO() : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const comoLista = (j) => { if (typeof j === 'string') { try { j = JSON.parse(j); } catch (e) { j = []; } } return Array.isArray(j) ? j : []; };
+  // En la base, cada ingrediente dice el id de su materia; en la calculadora, su posición en la lista.
+  const aIndices = (ingr) => comoLista(ingr).map(([id, q]) => [id != null && D.iMp.has(Number(id)) ? D.iMp.get(Number(id)) : -1, Number(q)]);
+  const aIds = (filas) => filas.map(([m, q]) => [m >= 0 && D.mpId[m] != null ? D.mpId[m] : null, q]);
+  function ponerMateria(fila) {
+    let i = D.iMp.get(fila.id);
+    const nueva = i === undefined;
+    if (nueva) { i = D.mp.length; D.iMp.set(fila.id, i); D.mpId[i] = fila.id; }
+    D.mp[i] = [fila.nombre, fila.grupo, fila.unidad === 'L' ? 'L' : 'kg', fila.precio === null || fila.precio === undefined ? null : Number(fila.precio), -1];
+    D.ligaId[i] = fila.liga ?? null;
+    D.verMp[i] = fila.version;
+    return { i, nueva };
+  }
+  function resolverLigas() {
+    for (let i = 0; i < D.mp.length; i++) { const l = D.ligaId[i] != null ? D.iMp.get(Number(D.ligaId[i])) : undefined; D.mp[i][4] = l !== undefined && l !== i ? l : -1; }
+  }
+  function ponerFormula(fila) {
+    let i = D.iPr.get(fila.id);
+    const nueva = i === undefined;
+    if (nueva) { i = D.pr.length; D.iPr.set(fila.id, i); D.prId[i] = fila.id; }
+    D.pr[i] = [fila.nombre, fila.familia, Number(fila.rinde) || 0, aIndices(fila.ingredientes)];
+    const libro = fila.libro && typeof fila.libro === 'object' && Array.isArray(fila.libro.ingredientes) ? [Number(fila.libro.rinde) || 0, aIndices(fila.libro.ingredientes)] : null;
+    D.libro[i] = libro;
+    if (libro && !iguales([D.pr[i][2], D.pr[i][3]], libro)) D.ed[i] = { antes: libro, fecha: fechaDe(fila.actualizado_en) }; else delete D.ed[i];
+    if (fila.borrada) D.bo[i] = { fecha: fechaDe(fila.borrada_en || fila.actualizado_en) }; else delete D.bo[i];
+    D.verPr[i] = fila.version;
+    D.quien[i] = fila.actualizado_por || '';
+    return { i, nueva };
+  }
+  for (const f of ctx.materias) ponerMateria(f);
+  resolverLigas();
+  for (const f of ctx.formulas) ponerFormula(f);
+
+  // ---------- Lo que escribe cada quien: se guarda en su cuenta ----------
+  // El dólar, los precios nuevos, los de venta, lo que no va en el PDF y lo que cambió o borró solo para sí.
+  // Se sube a la base un momento después de cada cambio, y se guarda una copia en el aparato por si se va el internet.
+  const LOCAL = 'sanfon-calculadora-v2:' + uid;
+  const vacio = () => ({ dolar: null, cambios: {}, ventas: {}, ejemplo: null, locales: {}, fuera: {}, borradas: {} });
+  function aNube(e) {
+    const ids = (o, tabla) => { const r = {}; for (const [k, v] of Object.entries(o)) if (tabla[k] != null) r[tabla[k]] = v; return r; };
+    const locales = {};
+    for (const [k, l] of Object.entries(e.locales)) if (D.prId[k] != null) locales[D.prId[k]] = { r: l.r, f: aIds(l.f), fecha: l.fecha };
+    return { v: 2, t: Date.now(), dolar: e.dolar, cambios: ids(e.cambios, D.mpId), ventas: ids(e.ventas, D.prId), ejemplo: e.ejemplo === null ? null : D.mpId[e.ejemplo] ?? null, locales, fuera: ids(e.fuera, D.prId), borradas: ids(e.borradas, D.prId) };
+  }
+  function deNube(d) {
+    const e = vacio();
+    if (!d || typeof d !== 'object') return e;
+    const idx = (o, mapa) => { const r = {}; if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (mapa.has(Number(k))) r[mapa.get(Number(k))] = v; return r; };
+    e.dolar = Number.isFinite(d.dolar) && d.dolar > 0 ? d.dolar : null;
+    for (const [k, c] of Object.entries(idx(d.cambios, D.iMp))) if (c && Number.isFinite(c.precio)) e.cambios[k] = { precio: c.precio, moneda: c.moneda === 'USD' ? 'USD' : 'MXN' };
+    for (const [k, v] of Object.entries(idx(d.ventas, D.iPr))) if (Number.isFinite(v) && v > 0) e.ventas[k] = v;
+    e.fuera = idx(d.fuera, D.iPr);
+    e.borradas = idx(d.borradas, D.iPr);
+    e.ejemplo = d.ejemplo != null && D.iMp.has(Number(d.ejemplo)) ? D.iMp.get(Number(d.ejemplo)) : null;
+    for (const [k, l] of Object.entries(idx(d.locales, D.iPr))) if (l && Array.isArray(l.f)) e.locales[k] = { r: Number(l.r) || 0, f: aIndices(l.f), fecha: l.fecha || hoyISO() };
+    return e;
+  }
+  let copiaLocal = null;
+  try { copiaLocal = JSON.parse(localStorage.getItem(LOCAL) || 'null'); } catch (e) { copiaLocal = null; }
+  const enNube = ctx.escenario && ctx.escenario.datos;
+  const usarCopia = !!copiaLocal && (!enNube || (copiaLocal.t || 0) > (enNube.t || 0));
+  let estado = deNube(usarCopia ? copiaLocal : enNube);
+
+  let nubePend = null, nubeTimer = 0, nubeSubiendo = false, nubeComo = 'ok';
+  function pintarNube(como = nubeComo) {
+    nubeComo = como;
+    const el = document.getElementById('nube'); if (!el) return;
+    el.className = 'nube' + (como === 'guardando' ? ' guardando' : como === 'mal' ? ' mal' : '');
+    el.textContent = como === 'guardando' ? 'Guardando…' : como === 'mal' ? 'Sin conexión: se guarda al volver' : 'Guardado en tu cuenta';
+  }
+  async function subirEscenario() {
+    clearTimeout(nubeTimer);
+    if (nubeSubiendo || !nubePend) return;
+    const datos = nubePend; nubePend = null; nubeSubiendo = true;
+    let error = null;
+    try { ({ error } = await sb.from('escenarios').upsert({ usuario: uid, datos }, { onConflict: 'usuario' })); } catch (e) { error = e; }
+    nubeSubiendo = false;
+    if (error) { if (!nubePend) nubePend = datos; pintarNube('mal'); nubeTimer = setTimeout(subirEscenario, 8000); return; }
+    if (nubePend) subirEscenario(); else pintarNube('ok');
+  }
+  const guardar = () => {
+    const datos = aNube(estado);
+    try { localStorage.setItem(LOCAL, JSON.stringify(datos)); } catch (e) { /* sin copia en el aparato: igual se sube */ }
+    nubePend = datos; pintarNube('guardando');
+    clearTimeout(nubeTimer); nubeTimer = setTimeout(subirEscenario, 700);
+  };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') subirEscenario(); });
+  window.addEventListener('pagehide', subirEscenario);
+  window.addEventListener('online', subirEscenario);
+  if (usarCopia) guardar(); // lo último que escribiste no se alcanzó a subir: se sube ahora
+
+  // Fórmula vigente de un producto: la de la calculadora, o la que se cambió solo para ti.
+  const prDe = (i) => { const l = estado.locales[i], p = D.pr[i]; return l ? [p[0], p[1], l.r, l.f] : p; };
+  // Una fórmula borrada no sale en los resultados, en la lista ni en el PDF; se recupera en Fórmulas → Borradas.
+  const borradaTodos = (i) => !!D.bo[i];
+  const borrada = (i) => !!D.bo[i] || !!estado.borradas[i];
+  const datosEf = () => ({ mp: D.mp, pr: D.pr.map((_, i) => (borrada(i) ? [D.pr[i][0], D.pr[i][1], 0, []] : prDe(i))) });
+  const esCorregida = (i) => !!D.ed[i] || !!estado.locales[i];
+
+  let precios = Calculo.costosDeMaterias(D, estado.cambios, estado.dolar);
+  const raizDe = (m) => (D.mp[m][4] >= 0 ? D.mp[m][4] : m);
+  const faltaPrecio = (m) => m >= 0 && !!D.mp[m] && D.mp[raizDe(m)][3] === null && !estado.cambios[raizDe(m)];
+  function detalle(rinde, filas, pr = precios) {
+    let loteA = 0, loteH = 0, lleva = 0;
+    const fs = filas.map(([m, q], k) => {
+      const qq = Number.isFinite(q) ? q : 0;
+      const pa = m >= 0 && D.mp[m] ? pr.antes[m] : 0, ph = m >= 0 && D.mp[m] ? pr.ahora[m] : 0;
+      loteA += qq * pa; loteH += qq * ph; lleva += qq;
+      return { k, m, q: qq, pa, ph, ca: qq * pa, ch: qq * ph };
+    });
+    const ok = rinde > 0;
+    return { filas: fs, loteA, loteH, lleva, rinde, kgA: ok ? loteA / rinde : null, kgH: ok ? loteH / rinde : null };
+  }
+  function porGrupo(det) {
+    const acc = {}; for (const [g] of GRUPOS) acc[g] = { peso: 0, costo: 0 };
+    for (const f of det.filas) { const g = grupoDe(f.m); acc[g].peso += Math.max(0, f.q); acc[g].costo += Math.max(0, f.ch); }
+    return acc;
+  }
+  function barraHTML(acc, campo, total, extra = '') {
+    if (!(total > 0)) return `<span class="barra-comp ${extra}"></span>`;
+    return `<span class="barra-comp ${extra}">` + GRUPOS.filter(([g]) => acc[g][campo] > 0).map(([g, n]) => `<span style="width:${(acc[g][campo] / total * 100).toFixed(3)}%;background:var(--g-${g})" title="${n}: ${parte(acc[g][campo] / total)}"></span>`).join('') + '</span>';
+  }
+
+  // Cuántos productos usa cada materia prima, y cuál pesa más en el costo (para el ejemplo).
+  const usos = new Array(D.mp.length).fill(0), peso = new Array(D.mp.length).fill(0);
+  function contarUsos() {
+    usos.length = peso.length = D.mp.length; usos.fill(0); peso.fill(0);
+    for (const [, , , filas] of datosEf().pr) {
+      const lote = filas.reduce((s, [m, q]) => s + (m >= 0 ? q * (D.mp[m][3] ?? 0) : 0), 0);
+      const vistos = new Set();
+      for (const [m, q] of filas) { if (m < 0) continue; const r = raizDe(m); if (!vistos.has(r)) { usos[r]++; vistos.add(r); } if (lote > 0) peso[r] += (q * (D.mp[m][3] ?? 0)) / lote; }
+    }
+  }
+  contarUsos();
+  const ejemploMp = peso.indexOf(Math.max(...peso));
+  const contarFormulas = () => { const n = D.pr.reduce((t, _, i) => t + (borrada(i) ? 0 : 1), 0); document.querySelectorAll('[data-cuantos]').forEach((e) => { e.textContent = n; }); };
+  contarFormulas();
+
+  // ---------- Aviso flotante ----------
+  const toastEl = $('#toast');
+  let toastT = 0;
+  function toast(msg) {
+    const host = ['hoja', 'hoja-exportar', 'hoja-usuarios'].map((id) => document.getElementById(id)).find((d) => d && d.open) || app;
+    if (toastEl.parentNode !== host) host.append(toastEl);
+    toastEl.textContent = msg; toastEl.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 6000);
+  }
+
+  // ---------- Pestañas ----------
+  const tabP = $('#tab-precios'), tabF = $('#tab-formulas'), vistaP = $('#vista-precios'), vistaF = $('#vista-formulas');
+  function mostrarVista() {
+    const f = location.hash === '#formulas';
+    vistaP.hidden = f; vistaF.hidden = !f;
+    if (f) { tabF.setAttribute('aria-current', 'page'); tabP.removeAttribute('aria-current'); pintarFichas(); }
+    else { tabP.setAttribute('aria-current', 'page'); tabF.removeAttribute('aria-current'); }
+    mostrarBarra();
+  }
+  window.addEventListener('hashchange', () => { mostrarVista(); window.scrollTo({ top: 0, behavior: 'auto' }); });
+
+  // ---------- Paso 1: dólar ----------
+  const dolar = $('#dolar');
+  if (estado.dolar) dolar.value = estado.dolar;
+  dolar.addEventListener('input', () => { const n = numero(dolar.value); estado.dolar = Number.isFinite(n) && n > 0 ? n : null; guardar(); recalcular(); });
+  $('#mas-30').addEventListener('click', () => { const n = numero(dolar.value); if (Number.isFinite(n) && n > 0) { dolar.value = (Math.round((n + 0.3) * 100) / 100).toFixed(2); dolar.dispatchEvent(new Event('input')); } else dolar.focus(); });
+
+  // ---------- Paso 2: materias primas ----------
+  const GRUPOS_MP = [['todas', 'Todas'], ['Materia prima', 'Materias primas'], ['Esencia', 'Esencias'], ['Pintura (colorante)', 'Pinturas'], ['Otros', 'Otros'], ['Subproducto', 'Subproductos'], ['cambiadas', 'Las que cambié']];
+  let filtro = 'todas', verTodas = false;
+  const filtros = $('#filtros');
+  for (const [clave, texto] of GRUPOS_MP) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = texto; b.dataset.g = clave; b.setAttribute('aria-pressed', clave === filtro);
+    b.addEventListener('click', () => { filtro = clave; for (const x of filtros.children) x.setAttribute('aria-pressed', x.dataset.g === filtro); pintarLista(); });
+    filtros.append(b);
+  }
+  const orden = D.mp.map((_, i) => i).sort((a, b) => usos[b] - usos[a] || D.mp[a][0].localeCompare(D.mp[b][0], 'es'));
+  const lista = $('#lista-mp');
+  const filas = new Map();
+  function crearFilaMp(i) {
+    const [nombre, grupo, , precio, liga] = D.mp[i];
+    const li = document.createElement('li'); li.className = 'mp'; li.dataset.i = i;
+    const hoy = liga >= 0 ? '' : precio === null ? '<b>sin precio</b>' : `<b>${pesos(precio)}</b>por ${unidadDe(i)}`;
+    const usosTxt = `en ${usos[i]} ${usos[i] === 1 ? 'producto' : 'productos'}`;
+    li.innerHTML = `<div class="mp-nombre">${esc(nombre)}<small>${esc(grupo)} · ${usos[i] ? `<button type="button" class="mp-usos">${usosTxt}</button>` : 'no la usa ningún producto'}</small></div><div class="mp-hoy">${liga >= 0 ? '' : 'hoy ' + hoy}</div>` +
+      (liga >= 0 ? `<div class="mp-liga">Su precio sigue al de «${esc(D.mp[liga][0])}».</div>` :
+      `<div class="mp-editar"><label class="precio-nuevo" for="mp-${i}"><span>$</span><input id="mp-${i}" inputmode="decimal" autocomplete="off" placeholder="Precio nuevo" aria-label="Precio nuevo de ${esc(nombre)}"></label><div class="moneda" role="group" aria-label="Moneda"><button type="button" data-m="MXN" aria-pressed="true">MXN</button><button type="button" data-m="USD" aria-pressed="false">USD</button></div><span class="mp-delta"></span></div>`);
+    li.querySelector('.mp-usos')?.addEventListener('click', () => irAFormulas(D.mp[i][0]));
+    if (liga >= 0) return li;
+    const input = li.querySelector('input');
+    const c = estado.cambios[i];
+    if (c) { input.value = c.precio; li.querySelectorAll('.moneda button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === c.moneda)); }
+    input.addEventListener('input', () => actualizarCambio(i));
+    li.querySelectorAll('.moneda button').forEach((b) => b.addEventListener('click', () => { li.querySelectorAll('.moneda button').forEach((x) => x.setAttribute('aria-pressed', x === b)); actualizarCambio(i); }));
+    return li;
+  }
+  for (const i of orden) { const li = crearFilaMp(i); lista.append(li); filas.set(i, li); }
+  // Cuando una materia cambia (aquí o en otro aparato) o es nueva, su renglón se vuelve a dibujar.
+  function refrescarFilaMp(i) {
+    const vieja = filas.get(i), nueva = crearFilaMp(i);
+    if (vieja && vieja.contains(document.activeElement) && vieja.querySelector('input') && nueva.querySelector('input')) {
+      vieja.querySelector('.mp-hoy').innerHTML = nueva.querySelector('.mp-hoy').innerHTML; // no quitarle el cursor a quien está escribiendo
+      return;
+    }
+    if (vieja) { nueva.hidden = vieja.hidden; vieja.replaceWith(nueva); } else { lista.append(nueva); orden.push(i); }
+    filas.set(i, nueva);
+  }
+  function pintarUsos() {
+    for (const [i, li] of filas) {
+      const b = li.querySelector('.mp-usos');
+      if (!b !== !usos[i]) { refrescarFilaMp(i); continue; } // pasó de no usarse a usarse, o al revés
+      if (b) b.textContent = `en ${usos[i]} ${usos[i] === 1 ? 'producto' : 'productos'}`;
+    }
+  }
+  function monedaDe(i) { return filas.get(i).querySelector('.moneda button[aria-pressed="true"]')?.dataset.m ?? 'MXN'; }
+  function actualizarCambio(i) {
+    const li = filas.get(i), n = numero(li.querySelector('input').value), moneda = monedaDe(i);
+    if (Number.isFinite(n) && (moneda === 'USD' || n !== D.mp[i][3])) estado.cambios[i] = { precio: n, moneda };
+    else delete estado.cambios[i];
+    if (estado.ejemplo !== null && Number(estado.ejemplo) === i) estado.ejemplo = null;
+    guardar(); recalcular();
+  }
+  function quitarCambio(i) {
+    delete estado.cambios[i];
+    const li = filas.get(i); li.querySelector('input').value = '';
+    li.querySelectorAll('.moneda button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === 'MXN'));
+    if (estado.ejemplo !== null && Number(estado.ejemplo) === i) estado.ejemplo = null;
+    guardar(); recalcular();
+  }
+  const buscar = $('#buscar');
+  buscar.addEventListener('input', pintarLista);
+  $('#ver-todas').addEventListener('click', () => { verTodas = true; pintarLista(); });
+  function pintarLista() {
+    const q = sinAcentos(buscar.value.trim());
+    let visibles = 0;
+    const limite = verTodas || q || filtro !== 'todas' ? Infinity : 8;
+    for (const i of orden) {
+      const [nombre, grupo] = D.mp[i];
+      const ok = (!q || sinAcentos(nombre).includes(q)) && (filtro === 'todas' || (filtro === 'cambiadas' ? i in estado.cambios : grupo === filtro));
+      filas.get(i).hidden = !(ok && visibles < limite);
+      if (ok) visibles++;
+    }
+    const boton = $('#ver-todas');
+    boton.hidden = !(limite !== Infinity && visibles > limite);
+    boton.textContent = `Ver las ${D.mp.length} materias primas`;
+  }
+
+  // ---------- Paso 3: resultado ----------
+  const listaPr = $('#lista-pr'), tarjetas = new Map();
+  function tarjeta(r, conVenta = true) {
+    const li = document.createElement('li');
+    li.className = 'pr';
+    li.innerHTML = `<div class="pr-arriba"><span class="pr-marcas"><span class="pill"></span>${conVenta ? '<span class="chip-pdf" hidden>No sale en el PDF</span>' : ''}</span><span class="familia"></span></div>
+      <h3 class="pr-titulo"><button type="button" class="pr-nombre"></button></h3>
+      <div class="pr-costo"><span class="etq">Hacer 1 kg o litro te cuesta</span><div class="pr-cifras"><span class="antes"></span><span class="flecha" aria-hidden="true">→</span><span class="ahora"></span><span class="dif"></span></div><div class="pr-barras" aria-hidden="true"><span class="b b-antes"></span><span class="b b-ahora"></span></div></div>
+      <p class="explica"></p>
+      <div class="porque"><span class="etq">Por qué cambia, por cada kg o litro</span><ul></ul></div>
+      <p class="escala"></p>
+      ${conVenta ? `<div class="venta"><div class="venta-fila"><label for="venta-${r.i}">Hoy lo vendes en</label><span class="caja"><span>$</span><input id="venta-${r.i}" inputmode="decimal" autocomplete="off" placeholder="precio"></span></div><div class="venta-res"></div></div>` : ''}
+      <p class="ojo" hidden></p>
+      <div class="pr-acciones"><button type="button" class="boton-formula">${ICONO}<span><b>Ver fórmula</b><small>qué lleva y cuánto cuesta cada cosa</small></span></button>${conVenta ? '<button type="button" class="boton-claro boton-pdf">✕ Quitar del PDF</button>' : ''}</div>`;
+    li.querySelector('.pr-nombre').addEventListener('click', () => abrirHoja(li._r.i));
+    li.querySelector('.boton-formula').addEventListener('click', () => abrirHoja(li._r.i));
+    li.querySelector('.boton-pdf')?.addEventListener('click', () => alternarPDF(li._r.i));
+    if (conVenta) {
+      const input = li.querySelector('.venta input');
+      if (estado.ventas[r.i]) input.value = estado.ventas[r.i];
+      input.addEventListener('input', () => { const n = numero(input.value); if (Number.isFinite(n) && n > 0) estado.ventas[r.i] = n; else delete estado.ventas[r.i]; guardar(); llenar(li, li._r); });
+    }
+    return li;
+  }
+  function llenar(li, r, venta = estado.ventas[r.i], pr = precios) {
+    li._r = r;
+    const rec = Calculo.recomendacion(r.razon, venta ?? null);
+    li.className = `pr ${rec.estado}` + (li.classList.contains('nueva') ? ' nueva' : '');
+    const dif = r.costoAhora - r.costoAntes;
+    li.querySelector('.pill').textContent = rec.estado === 'sube' ? `Súbele ${pctAbs(rec.cambio)}` : rec.estado === 'poquito' ? 'Subió poquito: espera' : 'Bajó: deja tu precio';
+    li.querySelector('.familia').textContent = r.familia;
+    li.querySelector('.pr-nombre').textContent = r.nombre;
+    li.querySelector('.antes').textContent = pesos(r.costoAntes);
+    li.querySelector('.ahora').textContent = pesos(r.costoAhora);
+    li.querySelector('.dif').textContent = `${dif >= 0 ? '+' : '−'}${pesos(Math.abs(dif))} (${pct(rec.cambio)})`;
+    const tope = Math.max(r.costoAntes, r.costoAhora) || 1;
+    li.querySelector('.b-antes').style.width = (r.costoAntes / tope * 100).toFixed(2) + '%';
+    li.querySelector('.b-ahora').style.width = (r.costoAhora / tope * 100).toFixed(2) + '%';
+    const ex = li.querySelector('.explica');
+    if (rec.estado === 'sube') ex.textContent = `Cada kg o litro te sale ${monto(dif)} más caro. Si le subes ${pctAbs(rec.cambio)} al precio, sigues ganando el mismo porcentaje que hoy.`;
+    else if (rec.estado === 'poquito') ex.textContent = `Subió ${monto(dif)} por kg o litro, menos de 1 %. Todavía no hace falta que le subas.`;
+    else ex.textContent = `Ahora cada kg o litro te cuesta ${monto(dif)} menos. Deja tu precio y ganas un poco más.`;
+    // Por qué cambia: cada materia prima que se movió, con su cantidad y sus precios.
+    const filasF = prDe(r.i)[3];
+    const ul = li.querySelector('.porque ul');
+    ul.innerHTML = r.motivos.slice(0, 3).map((x) => {
+      const q = filasF.reduce((s, [m, qq]) => s + (m === x.m ? qq : 0), 0);
+      const pa = pr.antes[x.m], ph = pr.ahora[x.m], u = unidadDe(x.m);
+      const det = pa > 0 ? `El lote lleva ${cant(q)} ${uCorta(x.m)}. Su precio pasó de ${pesos(pa)} a ${pesos(ph)} el ${u} (${pct(ph / pa - 1)}).` : `El lote lleva ${cant(q)} ${uCorta(x.m)}. No tenía precio y ahora cuesta ${pesos(ph)} el ${u}.`;
+      return `<li><span class="pq-n">${esc(D.mp[x.m][0])}</span><span class="pq-m">${x.porKg > 0 ? '+' : '−'}${esc(monto(x.porKg))}</span><span class="pq-d">${esc(det)}</span></li>`;
+    }).join('') + (r.motivos.length > 3 ? `<li class="mas-motivos">Y ${r.motivos.length - 3} ${r.motivos.length - 3 === 1 ? 'materia prima más' : 'materias primas más'}: están en la fórmula.</li>` : '');
+    const menos = dif < 0 ? 'menos' : 'más';
+    li.querySelector('.escala').textContent = `En un galón (3.785 litros) son ${monto(dif * 3.785)} ${menos}, y en cada lote que fabricas (rinde ${cant(r.rinde)}), ${monto(dif * r.rinde)} ${menos}.`;
+    const res = li.querySelector('.venta-res');
+    if (res) {
+      if (rec.estado === 'sube' && rec.sugerido) res.innerHTML = `<span class="vr-etq">Véndelo en</span><span class="nuevo-precio">${esc(pesosC(rec.sugerido))}</span><span class="vr-nota">Son ${esc(pesosC(rec.sugerido - venta))} más que hoy, y sigues ganando el mismo porcentaje.</span><span class="vr-nota">Si lo dejas en ${esc(pesosC(venta))}, ganas ${esc(monto(dif))} menos por cada kg o litro.</span>`;
+      else if (rec.estado === 'sube') res.innerHTML = '<span class="vr-nota">Escribe a cuánto lo vendes y te digo el precio nuevo.</span>';
+      else if (venta && rec.estado === 'poquito') res.innerHTML = `<span class="vr-etq">Déjalo en</span><span class="nuevo-precio">${esc(pesosC(venta))}</span><span class="vr-nota">La diferencia es de centavos; súbele cuando se junte con otro aumento.</span>`;
+      else if (venta) res.innerHTML = `<span class="vr-etq">Déjalo en</span><span class="nuevo-precio">${esc(pesosC(venta))}</span><span class="vr-nota">Ganas ${esc(monto(dif))} más por cada kg o litro.</span>`;
+      else res.innerHTML = '';
+    }
+    pintarPDFTarjeta(li, r.i);
+    const ojo = li.querySelector('.ojo');
+    ojo.hidden = !r.sinPrecio.length;
+    ojo.textContent = r.sinPrecio.length ? `Ojo: a su fórmula le falta el precio de ${r.sinPrecio.map((m) => D.mp[m][0]).join(', ')}; sin él, su costo sale más bajo.` : '';
+  }
+
+  // Tarjeta de muestra para cuando no hay cambios (datos reales, cambio de ejemplo marcado como tal).
+  (() => {
+    if (!(ejemploMp >= 0) || !D.mp[ejemploMp]) return;
+    const cambios = { [ejemploMp]: { precio: (D.mp[ejemploMp][3] ?? 0) * 1.1, moneda: 'MXN' } };
+    const prEj = Calculo.costosDeMaterias(D, cambios, null);
+    const r = Calculo.productos(datosEf(), cambios, null).lista.filter((x) => x.valido && x.razon > 1.01).sort((a, b) => b.razon - a.razon)[0];
+    if (!r) return;
+    const li = tarjeta(r, false); llenar(li, r, null, prEj); $('#muestra').append(li);
+  })();
+  if (D.mp[ejemploMp]) $('#probar').textContent = `Probar: subir 10 % «${D.mp[ejemploMp][0]}»`;
+  $('#probar').addEventListener('click', () => {
+    const li = filas.get(ejemploMp);
+    li.querySelector('input').value = (Math.round((D.mp[ejemploMp][3] ?? 0) * 1.1 * 100) / 100).toFixed(2);
+    li.querySelectorAll('.moneda button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === 'MXN'));
+    actualizarCambio(ejemploMp);
+    estado.ejemplo = ejemploMp; guardar(); recalcular();
+    $('#paso-resultado').scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth', block: 'start' });
+  });
+  $('#quitar-ejemplo').addEventListener('click', () => { if (estado.ejemplo !== null) quitarCambio(Number(estado.ejemplo)); });
+
+  let verTodosPr = false;
+  $('#ver-todos-pr').addEventListener('click', () => { verTodosPr = true; recalcular(); });
+  function recalcular() {
+    precios = Calculo.costosDeMaterias(D, estado.cambios, estado.dolar);
+    const { lista: res, faltaDolar } = Calculo.productos(datosEf(), estado.cambios, estado.dolar);
+    const cambiados = res.filter((r) => r.valido && Math.abs(r.razon - 1) > 1e-9);
+    const rango = { sube: 0, poquito: 1, bajo: 2 };
+    const conEstado = cambiados.map((r) => ({ r, e: Calculo.recomendacion(r.razon, null).estado }));
+    conEstado.sort((a, b) => rango[a.e] - rango[b.e] || (a.e === 'bajo' ? a.r.razon - b.r.razon : b.r.razon - a.r.razon));
+    const n = { sube: 0, poquito: 0, bajo: 0 };
+    const vistos = new Set();
+    const LIMITE = 10;
+    conEstado.forEach(({ r, e }, k) => {
+      n[e]++;
+      let li = tarjetas.get(r.i);
+      if (!li) { li = tarjeta(r); li.classList.add('nueva'); tarjetas.set(r.i, li); }
+      llenar(li, r);
+      li.hidden = !verTodosPr && k >= LIMITE;
+      listaPr.append(li); vistos.add(r.i);
+    });
+    const masPr = $('#ver-todos-pr');
+    masPr.hidden = verTodosPr || conEstado.length <= LIMITE;
+    masPr.textContent = `Ver los ${conEstado.length} productos que cambian`;
+    for (const [i, li] of tarjetas) if (!vistos.has(i)) { li.remove(); tarjetas.delete(i); }
+    $('#n-sube').textContent = n.sube; $('#n-poco').textContent = n.poquito; $('#n-baja').textContent = n.bajo;
+    const total = n.sube + n.poquito + n.bajo;
+    $('#rb-sube').style.width = total ? (n.sube / total * 100) + '%' : '0';
+    $('#rb-poco').style.width = total ? (n.poquito / total * 100) + '%' : '0';
+    $('#rb-baja').style.width = total ? (n.bajo / total * 100) + '%' : '0';
+    const hayCambios = Object.keys(estado.cambios).length > 0;
+    $('#vacio').hidden = hayCambios;
+    $('#exportar-2').hidden = !hayCambios;
+    const validos = res.filter((r) => r.valido).length;
+    const quietos = validos - cambiados.length;
+    $('#quietos').textContent = hayCambios && cambiados.length ? `Los otros ${quietos} productos no cambian de costo.` : '';
+    // Titular: la respuesta en una frase.
+    const tit = $('#titular');
+    tit.hidden = !hayCambios;
+    if (hayCambios) {
+      if (!cambiados.length) tit.textContent = 'Con estos precios, ningún producto cambia de costo.';
+      else {
+        const top = conEstado[0];
+        tit.innerHTML = `<b>${cambiados.length}</b> de tus ${validos} productos cambian de costo. ` + (n.sube
+          ? `<b>${n.sube}</b> ${n.sube === 1 ? 'necesita' : 'necesitan'} subir de precio; el que más sube es <b>${esc(top.r.nombre)}</b>, ${esc(pct(top.r.razon - 1))}.`
+          : n.poquito ? 'Ninguno sube más de 1 %, así que todavía no hace falta subir precios.' : 'Todos bajan de costo: deja tus precios.');
+      }
+    }
+    // Dólar
+    const fd = $('#falta-dolar');
+    fd.hidden = !faltaDolar.length;
+    fd.textContent = faltaDolar.length ? `Escribe el dólar: ${faltaDolar.length === 1 ? 'una materia prima está' : faltaDolar.length + ' materias primas están'} en dólares y todavía no cuenta${faltaDolar.length === 1 ? '' : 'n'}.` : '';
+    // Materias cambiadas
+    const zona = $('#cambiadas'); zona.textContent = '';
+    for (const [i, li] of filas) {
+      const c = estado.cambios[i];
+      li.classList.toggle('cambiada', !!c);
+      const delta = li.querySelector('.mp-delta');
+      if (!delta) continue;
+      if (c && precios.antes[i] > 0 && !faltaDolar.includes(i)) { const d = precios.ahora[i] / precios.antes[i] - 1; delta.textContent = pct(d); delta.style.color = d > 0 ? 'var(--sube)' : d < 0 ? 'var(--baja)' : ''; }
+      else if (c && faltaDolar.includes(i)) { delta.textContent = 'falta $'; delta.style.color = 'var(--aviso)'; }
+      else if (c) { delta.textContent = 'nuevo'; delta.style.color = 'var(--sube)'; }
+      else delta.textContent = '';
+    }
+    for (const i of Object.keys(estado.cambios).map(Number)) {
+      const c = estado.cambios[i];
+      const chip = document.createElement('span'); chip.className = 'chip-cambio';
+      chip.innerHTML = `<span>${esc(D.mp[i][0])}: ${c.moneda === 'USD' ? 'US' : ''}${esc(pesosC(c.precio))}</span><button type="button" aria-label="Quitar el cambio de ${esc(D.mp[i][0])}">✕</button>`;
+      chip.querySelector('button').addEventListener('click', () => quitarCambio(i));
+      zona.append(chip);
+    }
+    // Ejemplo
+    const be = $('#banda-ejemplo');
+    be.hidden = estado.ejemplo === null || !(estado.ejemplo in estado.cambios);
+    if (!be.hidden) $('#texto-ejemplo').textContent = `Ejemplo: «${D.mp[estado.ejemplo][0]}» sube 10 %.`;
+    // Barra de abajo
+    $('#barra-texto').innerHTML = hayCambios ? (n.sube ? `<b>${n.sube}</b> ${n.sube === 1 ? 'producto necesita' : 'productos necesitan'} subir de precio` : `<b>${cambiados.length}</b> productos cambian de costo`) : '';
+    barraVisible.hay = hayCambios; mostrarBarra();
+    pintarOficializar();
+    if (filtro === 'cambiadas') pintarLista();
+    if (!vistaF.hidden) pintarFichas();
+    if (hoja && hoja.modo !== 'editar') pintarHoja();
+  }
+
+  // Barra fija: sale cuando hay cambios y el resultado no está a la vista.
+  const barraVisible = { hay: false, resultadoVisible: false };
+  const barra = $('#barra');
+  function mostrarBarra() { barra.classList.toggle('oculta', !(barraVisible.hay && !barraVisible.resultadoVisible && vistaF.hidden)); }
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { barraVisible.resultadoVisible = es[0].isIntersecting; mostrarBarra(); }, { threshold: 0 }).observe($('#paso-resultado'));
+  $('#barra-ver').addEventListener('click', () => $('#paso-resultado').scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth', block: 'start' }));
+
+  // ---------- Vista de fórmulas ----------
+  let filtroPr = 'todas', familiasVistas = '';
+  const filtrosPr = $('#filtros-pr'), buscarPr = $('#buscar-pr'), fichas = $('#fichas');
+  // Los botones de familia se rehacen cuando aparece una familia nueva (fórmula nueva o renombrada).
+  function pintarFiltrosPr() {
+    const familias = [...new Set(D.pr.map((p) => p[1]))];
+    const firma = JSON.stringify(familias);
+    if (firma === familiasVistas) return;
+    familiasVistas = firma;
+    if (!['todas', 'corregidas', 'borradas', ...familias].includes(filtroPr)) filtroPr = 'todas';
+    filtrosPr.textContent = '';
+    for (const [clave, texto] of [['todas', 'Todas'], ['corregidas', 'Corregidas'], ...familias.map((f) => [f, titulo(f)]), ['borradas', 'Borradas']]) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = texto; b.dataset.f = clave; b.setAttribute('aria-pressed', clave === filtroPr);
+      b.addEventListener('click', () => { filtroPr = clave; for (const x of filtrosPr.children) x.setAttribute('aria-pressed', x.dataset.f === filtroPr); pintarFichas(); });
+      filtrosPr.append(b);
+    }
+    $('#lista-familias').innerHTML = familias.map((f) => `<option value="${esc(f)}"></option>`).join('');
+  }
+  pintarFiltrosPr();
+  buscarPr.addEventListener('input', pintarFichas);
+  function irAFormulas(texto) {
+    buscarPr.value = texto; filtroPr = 'todas';
+    for (const x of filtrosPr.children) x.setAttribute('aria-pressed', x.dataset.f === 'todas');
+    if (location.hash === '#formulas') { pintarFichas(); window.scrollTo({ top: 0 }); } else location.hash = '#formulas';
+  }
+  function pintarFichas() {
+    const q = sinAcentos(buscarPr.value.trim());
+    const frag = document.createDocumentFragment();
+    let n = 0;
+    const nBorradas = D.pr.reduce((t, _, i) => t + (borrada(i) ? 1 : 0), 0);
+    const bBorradas = filtrosPr.querySelector('[data-f="borradas"]');
+    bBorradas.hidden = !nBorradas && filtroPr !== 'borradas';
+    bBorradas.textContent = nBorradas ? `Borradas (${nBorradas})` : 'Borradas';
+    for (let i = 0; i < D.pr.length; i++) {
+      const [nombre, familia, rinde, fs] = prDe(i);
+      const bo = borrada(i);
+      if (filtroPr === 'borradas') { if (!bo) continue; }
+      else if (bo) continue;
+      else if (filtroPr === 'corregidas' ? !esCorregida(i) : filtroPr !== 'todas' && familia !== filtroPr) continue;
+      const porNombre = !q || sinAcentos(nombre).includes(q);
+      const ing = !porNombre ? fs.find(([m]) => m >= 0 && sinAcentos(D.mp[m][0]).includes(q)) : null;
+      if (!porNombre && !ing) continue;
+      n++;
+      const det = detalle(rinde, fs);
+      const acc = porGrupo(det);
+      const li = document.createElement('li');
+      const sello = bo ? `<span class="sello sello-borrada">Borrada ${borradaTodos(i) ? 'para todos' : 'solo para ti'}</span>`
+        : (estado.locales[i] ? '<span class="sello">Cambiada solo para ti</span>' : D.ed[i] ? '<span class="sello">Corregida</span>' : D.libro[i] ? '' : '<span class="sello">Nueva</span>') + (estado.fuera[i] ? '<span class="sello sello-pdf">No sale en el PDF</span>' : '');
+      const meta = fs.length ? `<span>${fs.length} ${fs.length === 1 ? 'ingrediente' : 'ingredientes'}</span><span>rinde ${esc(cant(rinde))}</span>${det.kgH !== null && det.loteH > 0 ? `<span>${esc(pesos(det.kgH))} por kg o L</span>` : ''}` : '<span>El libro no trae su fórmula</span>';
+      li.innerHTML = `<button type="button" class="ficha"><span class="familia">${esc(familia)}</span><span class="ficha-nombre">${esc(nombre)}</span>${sello}${barraHTML(acc, 'costo', det.loteH)}<span class="ficha-meta">${meta}</span>${ing ? `<span class="ficha-lleva">Lleva <b>${esc(D.mp[ing[0]][0])}</b>: ${esc(cant(ing[1]))} ${uCorta(ing[0])} por lote</span>` : ''}<span class="ficha-abrir"><i aria-hidden="true">→</i>Ver fórmula</span></button>`;
+      li.querySelector('button').addEventListener('click', () => abrirHoja(i));
+      frag.append(li);
+    }
+    fichas.textContent = ''; fichas.append(frag);
+    $('#cuenta-fichas').textContent = filtroPr === 'borradas'
+      ? (n ? `${n} ${n === 1 ? 'fórmula borrada' : 'fórmulas borradas'}. No salen en los resultados ni en el PDF. Toca una para recuperarla.` : 'No hay fórmulas borradas.')
+      : n ? `${n} ${n === 1 ? 'producto' : 'productos'}${q ? ` con «${buscarPr.value.trim()}»` : ''}. La barra muestra en qué se va el costo de cada uno.` : 'No hay productos con esa búsqueda.';
+  }
+
+  // ---------- Hoja de fórmula ----------
+  const dlg = $('#hoja'), cuerpo = $('#hoja-cuerpo'), pie = $('#hoja-pie');
+  // hoja = { i, modo: 'ver' | 'editar' | 'libro', b: {r, f:[{m, q}], n, fam}, picker, guardando, salir, borrar, error,
+  //          base: la versión de la fórmula que se empezó a editar, historia: { cargando, filas, error } o null }
+  let hoja = null;
+
+  function abrirHoja(i, extra = {}) {
+    hoja = { i, modo: 'ver', b: null, picker: null, guardando: false, salir: false, borrar: false, error: '', base: D.verPr[i], historia: null, ...extra };
+    pintarHoja();
+    if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
+    cuerpo.scrollTop = 0;
+    $('#hoja-cerrar').focus();
+  }
+  function cerrarHoja(forzar = false) {
+    if (!hoja) return;
+    if (!forzar && hoja.modo === 'editar' && borradorCambiado()) { hoja.salir = true; pintarPie(); return; }
+    hoja = null;
+    if (dlg.open) dlg.close();
+  }
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); cerrarHoja(); });
+  dlg.addEventListener('close', () => { if (dlg.open) return; hoja = null; if (toastEl.parentNode !== app) app.append(toastEl); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) cerrarHoja(); });
+  $('#hoja-cerrar').addEventListener('click', () => cerrarHoja());
+
+  const aBorrador = (r, f, n = '', fam = '') => ({ r: String(r ?? ''), f: f.map(([m, q]) => ({ m, q: String(q) })), n: String(n), fam: String(fam) });
+  function formulaActual() {
+    const p = prDe(hoja.i);
+    if (hoja.modo === 'editar') return [numero(hoja.b.r), hoja.b.f.map((x) => [x.m, numero(x.q)])];
+    if (hoja.modo === 'libro' && D.ed[hoja.i]) return D.ed[hoja.i].antes;
+    return [p[2], p[3]];
+  }
+  function borradorCambiado() {
+    if (!hoja || !hoja.b) return false;
+    const p = prDe(hoja.i);
+    if (puedoPublicar() && (hoja.b.n.trim() !== p[0] || hoja.b.fam.trim() !== p[1])) return true;
+    const [r, f] = formulaActual();
+    return !(r === p[2] && f.length === p[3].length && f.every(([m, q], k) => m === p[3][k][0] && q === p[3][k][1]));
+  }
+
+  function pintarHoja() {
+    if (!hoja) return;
+    const i = hoja.i;
+    if (hoja.modo === 'libro' && !D.ed[i]) hoja.modo = 'ver'; // ya no hay corrección que comparar (se regresó a la del libro)
+    const p = prDe(i);
+    $('#hoja-familia').textContent = p[1];
+    $('#hoja-nombre').textContent = p[0];
+    const sello = $('#hoja-sello');
+    const ed = D.ed[i], loc = estado.locales[i], bo = D.bo[i] || estado.borradas[i];
+    sello.hidden = !(ed || loc || bo) || hoja.modo === 'libro';
+    sello.textContent = bo ? `Borrada ${D.bo[i] ? 'para todos' : 'solo para ti'} el ${fechaBonita(bo.fecha)}` : loc ? `Cambiada solo para ti el ${fechaBonita(loc.fecha)}` : ed ? `Corregida el ${fechaBonita(ed.fecha)}${D.quien[i] ? ' por ' + D.quien[i] : ''}` : '';
+    pintarCuerpo(); pintarPie();
+  }
+
+  function filaHTML(f, det, editando) {
+    const g = grupoDe(f.m), mp = f.m >= 0 ? D.mp[f.m] : null;
+    const nombre = mp ? esc(mp[0]) : 'Ingrediente que no está en la lista de precios';
+    let sub = mp ? esc(NOMBRE_GRUPO[g] === 'Otros' ? mp[1] : NOMBRE_GRUPO[g]) : 'No cuenta en el costo';
+    if (mp && mp[4] >= 0) sub += ` · su precio sigue al de «${esc(D.mp[mp[4]][0])}»`;
+    const u = f.m >= 0 ? uCorta(f.m) : 'kg';
+    const cambio = f.m >= 0 && Math.abs(f.ph - f.pa) > 1e-9;
+    const precio = f.m < 0 ? '—' : faltaPrecio(f.m) ? '<span class="falta">sin precio</span>' : cambio ? `<s>${pesos(f.pa)}</s><br><b>${pesos(f.ph)}</b> /${u}` : `${pesos(f.ph)} /${u}`;
+    const parteCosto = det.loteH > 0 ? f.ch / det.loteH : 0;
+    const clase = `fila g-${g}${cambio ? (f.ph > f.pa ? ' subio' : ' bajo-p') : ''}${editando ? ' editando' : ''}`;
+    if (editando) {
+      const x = hoja.b.f[f.k];
+      const malo = numero(x.q) === null || Number.isNaN(numero(x.q));
+      return `<div class="${clase}" data-k="${f.k}"><div class="f-nombre"><i class="f-punto"></i><span>${nombre}</span><button type="button" class="enlace" data-accion="cambiar" data-k="${f.k}">Cambiar ingrediente</button></div>` +
+        `<label class="f-input" data-et="En el lote"><input id="hq-${f.k}" inputmode="decimal" autocomplete="off" value="${esc(x.q)}" aria-label="Cantidad de ${nombre} en el lote"${malo && hoja.error ? ' aria-invalid="true"' : ''}><span>${u}</span></label>` +
+        `<div class="f-dato" data-et="Precio">${precio}</div><div class="f-dato f-costo" data-et="Cuesta">${pesos(f.ch)}</div>` +
+        `<button type="button" class="quitar" data-accion="quitar" data-k="${f.k}" aria-label="Quitar ${nombre}">×</button></div>`;
+    }
+    return `<div class="${clase}"><div class="f-nombre"><i class="f-punto"></i><span>${nombre}</span><small>${sub}</small></div>` +
+      `<div class="f-dato" data-et="En el lote"><b>${esc(cant(f.q))}</b> ${u}</div><div class="f-dato" data-et="Precio">${precio}</div>` +
+      `<div class="f-dato" data-et="Cuesta">${f.m < 0 ? '—' : pesos(f.ch)}</div>` +
+      `<div class="f-dato" data-et="Del costo">${f.m < 0 ? '—' : parte(parteCosto)}<span class="f-mini"><span style="width:${(parteCosto * 100).toFixed(2)}%"></span></span></div></div>`;
+  }
+
+  function clavesHTML(det, editando) {
+    const cambio = Math.abs(det.loteH - det.loteA) > 1e-9;
+    const nuevos = cambio ? '<small>con tus precios nuevos</small>' : '';
+    const rinde = editando
+      ? `<div class="clave"><span>Rinde el lote</span><label class="f-input"><input id="hq-rinde" inputmode="decimal" autocomplete="off" value="${esc(hoja.b.r)}" aria-label="Lo que rinde el lote"${hoja.error && !(numero(hoja.b.r) > 0) ? ' aria-invalid="true"' : ''}><span>kg o L</span></label><small id="hq-suma">Lo que lleva suma ${esc(cant(det.lleva))}. <button type="button" class="enlace" data-accion="suma">Usar la suma</button></small></div>`
+      : `<div class="clave"><span>Rinde el lote</span><b>${esc(cant(det.rinde))}</b><small>kg o litros</small></div>`;
+    return `<div class="claves-caja"><div class="claves">${rinde}` +
+      `<div class="clave"><span>Cuesta el lote</span><b id="hq-lote">${pesos(det.loteH)}</b>${cambio ? `<small>antes ${pesos(det.loteA)}</small>` : '<small>con los precios de hoy</small>'}</div>` +
+      `<div class="clave fuerte"><span>Cuesta 1 kg o litro</span><b id="hq-kg">${det.kgH !== null ? pesos(det.kgH) : '—'}</b>${cambio && det.kgA > 0 ? `<small>antes ${pesos(det.kgA)} · ${esc(pct(det.kgH / det.kgA - 1))}</small>` : nuevos || '<small>lote ÷ lo que rinde</small>'}</div>` +
+      '</div></div>';
+  }
+
+  function compHTML(det) {
+    const acc = porGrupo(det);
+    if (!(det.lleva > 0) || !(det.loteH > 0)) return '';
+    const top = GRUPOS.map(([g, n, art, verbo]) => ({ g, n, art, verbo, ...acc[g] })).filter((x) => x.costo > 0).sort((a, b) => b.costo - a.costo)[0];
+    const caro = det.filas.filter((f) => f.m >= 0).sort((a, b) => b.ch - a.ch)[0];
+    let nota = '';
+    if (top) nota = `${esc(top.art.charAt(0).toUpperCase() + top.art.slice(1))} ${top.verbo} <b>${parte(top.costo / det.loteH)} del costo</b> y ${parte(top.peso / det.lleva)} de lo que lleva el lote.`;
+    if (caro && caro.ch > 0) nota += ` Lo que más cuesta es <b>${esc(D.mp[caro.m][0])}</b>: ${pesos(caro.ch)} de cada lote.`;
+    return `<div class="comp" id="hq-comp"><div class="comp-fila"><span>Lo que lleva</span>${barraHTML(acc, 'peso', det.lleva, 'grande')}</div><div class="comp-fila"><span>Lo que cuesta</span>${barraHTML(acc, 'costo', det.loteH, 'grande')}</div>` +
+      `<ul class="leyenda">${GRUPOS.filter(([g]) => acc[g].peso > 0 || acc[g].costo > 0).map(([g, n]) => `<li><i style="background:var(--g-${g})"></i>${n} <b>${parte(acc[g].costo / det.loteH)}</b> del costo</li>`).join('')}</ul>` +
+      `<p class="comp-nota">${nota}</p></div>`;
+  }
+
+  function pintarCuerpo() {
+    const i = hoja.i, editando = hoja.modo === 'editar';
+    const [r, f] = formulaActual();
+    const det = detalle(r, f);
+    let html = '';
+    if (hoja.modo === 'libro') html += `<p class="hoja-aviso">Así venía esta fórmula en el libro, antes de corregirla el ${esc(fechaBonita(D.ed[i].fecha))}.</p>`;
+    if (borrada(i) && hoja.modo === 'ver') html += '<p class="hoja-aviso">Esta fórmula está borrada: no sale en los resultados, en la lista de fórmulas ni en el PDF. Abajo la puedes recuperar.</p>';
+    else if (estado.locales[i] && hoja.modo === 'ver') html += '<p class="hoja-aviso">Esta fórmula la cambiaste solo para ti. Los demás siguen viendo la de la calculadora.</p>';
+    if (!f.length && !editando) html += `<p class="hoja-aviso">${D.libro[i] ? 'El libro no trae la fórmula de este producto.' : 'Esta fórmula todavía no tiene ingredientes.'} ${puedoPublicar() || !borrada(i) ? 'Toca «Editar fórmula» para escribirla.' : ''}</p>`;
+    if (editando && puedoPublicar()) html += `<div class="ident"><label class="campo">Nombre del producto<input id="hq-nombre" maxlength="120" autocomplete="off" value="${esc(hoja.b.n)}"></label><label class="campo">Familia<input id="hq-familia" maxlength="60" autocomplete="off" list="lista-familias" value="${esc(hoja.b.fam)}"></label></div>`;
+    html += clavesHTML(det, editando);
+    html += compHTML(det);
+    if (f.length || editando) {
+      html += '<div class="tabla" id="hq-tabla">' + (editando
+        ? '<div class="fila editando cabeza"><span>Ingrediente</span><span>En el lote</span><span>Precio</span><span>Cuesta</span><span></span></div>'
+        : '<div class="fila cabeza"><span>Ingrediente</span><span>En el lote</span><span>Precio</span><span>Cuesta</span><span>Del costo</span></div>');
+      html += det.filas.map((x) => filaHTML(x, det, editando)).join('');
+      if (!editando) html += `<div class="fila total"><div class="f-nombre"><i></i><span>Total del lote</span></div><div class="f-dato" data-et="Lleva"><b>${esc(cant(det.lleva))}</b></div><div class="f-dato" data-et=""></div><div class="f-dato" data-et="Cuesta"><b>${pesos(det.loteH)}</b></div><div class="f-dato" data-et="Del costo">100 %</div></div>`;
+      html += '</div>';
+    }
+    if (editando) {
+      html += '<div class="acciones-editor"><button type="button" class="boton-claro" data-accion="agregar">+ Agregar ingrediente</button></div>';
+      if (hoja.picker) {
+        const k = hoja.picker.k;
+        const t = k < 0 ? 'Agregar un ingrediente' : `Cambiar «${hoja.b.f[k].m >= 0 ? D.mp[hoja.b.f[k].m][0] : 'ingrediente sin lista'}» por:`;
+        html += `<div class="picker"><div class="picker-cabeza"><span>${esc(t)}</span><button type="button" class="boton-claro" data-accion="cerrar-picker">Cancelar</button></div><input class="buscar" id="picker-q" type="search" placeholder="Busca: sosa, lauril, esencia…" autocomplete="off" aria-label="Buscar ingrediente" value="${esc(hoja.picker.q)}"><ul class="picker-lista" id="picker-lista"></ul></div>`;
+      }
+      if (hoja.error) html += `<p class="hoja-error" id="hq-error">${esc(hoja.error)}</p>`;
+    }
+    if (hoja.modo === 'ver') html += `<details class="historia" id="hq-historia"${hoja.historia ? ' open' : ''}><summary>Historial de cambios</summary><div id="hq-historia-lista"></div></details>`;
+    cuerpo.innerHTML = html;
+    if (hoja.picker) { pintarPicker(); }
+    if (hoja.historia) pintarHistoria();
+  }
+
+  // ---------- Historial de una fórmula: quién la cambió, cuándo y qué ----------
+  const cuando = (ts) => { try { return new Date(ts).toLocaleString('es-MX', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return String(ts); } };
+  async function cargarHistoria(i) {
+    if (!hoja || hoja.i !== i) return;
+    hoja.historia = { cargando: true, filas: [], error: '' };
+    pintarHistoria();
+    let res;
+    try { res = await sb.from('historial').select('id, accion, antes, despues, correo, fecha').eq('tabla', 'formulas').eq('registro', D.prId[i]).order('fecha', { ascending: false }).limit(25); }
+    catch (e) { res = { error: e }; }
+    if (!hoja || hoja.i !== i || !hoja.historia) return;
+    hoja.historia = { cargando: false, filas: res.data || [], error: res.error ? mensajeDeError(res.error, 'No se pudo traer el historial. Revisa tu conexión.') : '' };
+    pintarHistoria();
+  }
+  function queCambio(a, d) {
+    if (!a) return 'Creó la fórmula';
+    if (!d) return 'La eliminó de la base de datos';
+    if (!a.borrada && d.borrada) return 'Borró la fórmula';
+    const partes = [];
+    if (a.borrada && !d.borrada) partes.push('La recuperó');
+    if (a.nombre !== d.nombre) partes.push(`Le cambió el nombre: «${a.nombre}» → «${d.nombre}»`);
+    if (a.familia !== d.familia) partes.push(`La pasó de ${a.familia} a ${d.familia}`);
+    if (Number(a.rinde) !== Number(d.rinde)) partes.push(`Rinde: ${cant(Number(a.rinde))} → ${cant(Number(d.rinde))}`);
+    const nom = (id) => (id == null ? 'ingrediente sin lista' : D.iMp.has(Number(id)) ? D.mp[D.iMp.get(Number(id))][0] : 'un ingrediente que ya no está');
+    const suma = (f) => { const m = new Map(); for (const [id, q] of comoLista(f)) m.set(id, (m.get(id) || 0) + Number(q)); return m; };
+    const ma = suma(a.ingredientes), md = suma(d.ingredientes), det = [];
+    for (const [id, q] of md) if (!ma.has(id)) det.push(`agregó ${nom(id)} (${cant(q)})`); else if (Math.abs(ma.get(id) - q) > 1e-9) det.push(`${nom(id)}: ${cant(ma.get(id))} → ${cant(q)}`);
+    for (const [id] of ma) if (!md.has(id)) det.push(`quitó ${nom(id)}`);
+    if (det.length) partes.push(det.slice(0, 4).join('; ') + (det.length > 4 ? ` y ${det.length - 4} ${det.length - 4 === 1 ? 'cambio' : 'cambios'} más` : ''));
+    return partes.join('. ') || 'Guardó sin cambios';
+  }
+  function pintarHistoria() {
+    const el = document.getElementById('hq-historia-lista');
+    if (!el || !hoja || !hoja.historia) return;
+    const hs = hoja.historia;
+    if (hs.cargando) { el.innerHTML = '<p class="cargando"><span class="giro" aria-hidden="true"></span>Cargando…</p>'; return; }
+    if (hs.error) { el.innerHTML = `<p class="hoja-error">${esc(hs.error)}</p>`; return; }
+    if (!hs.filas.length) { el.innerHTML = '<p class="chico">Nadie la ha cambiado desde que se cargó el libro.</p>'; return; }
+    el.innerHTML = '<ol>' + hs.filas.map((h, k) => `<li><span>${esc(queCambio(h.antes, h.despues))}<small>${esc(cuando(h.fecha))} · ${esc(h.correo || 'alguien')}</small></span>` +
+      (puedoPublicar() && h.accion === 'update' && h.antes ? `<button type="button" class="boton-claro" data-accion="deshacer" data-h="${k}" title="Deja la fórmula como estaba justo antes de este cambio">Volver a como estaba</button>` : '') + '</li>').join('') + '</ol>';
+  }
+  async function deshacer(k) {
+    const h = hoja && hoja.historia && hoja.historia.filas[k];
+    if (!h || !h.antes || hoja.guardando) return;
+    const i = hoja.i, a = h.antes;
+    hoja.guardando = true; pintarPie();
+    const res = await cambiarFormulaEnBase(i, { nombre: a.nombre, familia: a.familia, rinde: Number(a.rinde) || 0, ingredientes: comoLista(a.ingredientes), borrada: !!a.borrada });
+    if (hoja && hoja.i === i) { hoja.guardando = false; pintarHoja(); }
+    if (res.ok) toast(`Listo: la fórmula de ${D.pr[i][0]} quedó como estaba el ${cuando(h.fecha)}, antes de ese cambio.`);
+    else if (res.choque) toast(`${res.por || 'Otra persona'} acababa de cambiar esta fórmula. Revisa el historial y vuelve a intentarlo.`);
+    else toast(res.error && res.error.code === '23505' ? 'No se pudo: ya hay otra fórmula con ese nombre.' : mensajeDeError(res.error, 'No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.'));
+  }
+  cuerpo.addEventListener('toggle', (e) => {
+    if (!hoja || e.target.id !== 'hq-historia') return;
+    if (e.target.open && !hoja.historia) cargarHistoria(hoja.i);
+    else if (!e.target.open) hoja.historia = null;
+  }, true);
+
+  function pintarPicker() {
+    const ul = $('#picker-lista'); if (!ul) return;
+    const q = sinAcentos(hoja.picker.q.trim());
+    const en = new Set(hoja.b.f.map((x) => x.m));
+    const res = [];
+    for (const m of orden) { if (q && !sinAcentos(D.mp[m][0]).includes(q)) continue; res.push(m); if (res.length >= 8) break; }
+    ul.innerHTML = res.length ? res.map((m) => {
+      const pr = D.mp[m][3];
+      return `<li><button type="button" data-elige="${m}"><b>${esc(D.mp[m][0])}</b><span class="p-precio">${pr === null ? 'sin precio' : esc(pesos(precios.ahora[m])) + '/' + uCorta(m)}</span><small>${esc(D.mp[m][1])}${en.has(m) ? ' · ya está en la fórmula' : ''}</small></button></li>`;
+    }).join('') : '<li class="chico">No hay ingredientes con ese nombre.</li>';
+  }
+
+  function refrescarNumeros() {
+    // En modo editar se recalcula sin volver a dibujar los campos, para no perder el cursor.
+    const [r, f] = formulaActual();
+    const det = detalle(r, f);
+    for (const x of det.filas) { const c = cuerpo.querySelector(`.fila[data-k="${x.k}"] .f-costo`); if (c) c.textContent = pesos(x.ch); }
+    const lote = $('#hq-lote'); if (lote) lote.textContent = pesos(det.loteH);
+    const kg = $('#hq-kg'); if (kg) kg.textContent = det.kgH !== null ? pesos(det.kgH) : '—';
+    const suma = $('#hq-suma'); if (suma) suma.firstChild.textContent = `Lo que lleva suma ${cant(det.lleva)}. `;
+    const comp = $('#hq-comp'), nuevo = compHTML(det);
+    if (comp && nuevo) comp.outerHTML = nuevo;
+    else if (!comp && nuevo) $('.claves-caja', cuerpo).insertAdjacentHTML('afterend', nuevo);
+    else if (comp && !nuevo) comp.remove();
+    pintarPie();
+  }
+
+  const puedoPublicar = () => puedeEditar; // editores y administradores guardan para todos; los lectores, solo para sí
+  function pintarPie() {
+    if (!hoja) return;
+    const i = hoja.i;
+    let html = '';
+    if (hoja.salir) {
+      html = '<p class="pie-nota">¿Cerrar sin guardar tus cambios?</p><div class="pie-botones"><button type="button" class="boton" data-accion="seguir">Seguir editando</button><button type="button" class="boton-claro" data-accion="salir">Cerrar sin guardar</button></div>';
+    } else if (hoja.modo === 'editar') {
+      const todos = puedoPublicar();
+      html = `<div class="pie-botones"><button type="button" class="boton" data-accion="guardar"${hoja.guardando ? ' disabled' : ''}>${hoja.guardando ? 'Guardando…' : todos ? 'Guardar para todos' : 'Guardar solo para mí'}</button><button type="button" class="boton-claro" data-accion="cancelar"${hoja.guardando ? ' disabled' : ''}>Cancelar</button></div>` +
+        `<p class="pie-nota">${todos ? 'Al guardar, todos los que abren esta calculadora verán la fórmula nueva. La del libro queda guardada por si quieres regresar a ella.' : 'Se guarda solo en tu cuenta: los demás siguen viendo la de la calculadora. Para cambiarla para todos, la tiene que guardar un editor.'}</p>`;
+    } else if (hoja.modo === 'libro') {
+      html = `<div class="pie-botones">${puedoPublicar() ? `<button type="button" class="boton" data-accion="regresar"${hoja.guardando ? ' disabled' : ''}>${hoja.guardando ? 'Guardando…' : 'Regresar a la del libro'}</button>` : ''}<button type="button" class="boton-claro" data-accion="ver">Ver la de ahora</button></div>` +
+        (puedoPublicar() ? '<p class="pie-nota">Si regresas a la del libro, todos dejan de ver la corrección.</p>' : '');
+    } else if (hoja.borrar) {
+      const todos = puedoPublicar();
+      html = `<p class="pie-nota"><b>¿Borrar la fórmula de ${esc(D.pr[i][0])}?</b> ${todos ? 'Se borra para todos los que usan la calculadora.' : 'Se borra solo para ti.'} Ya no sale en los resultados, en la lista de fórmulas ni en el PDF. Si te equivocas, la recuperas en Fórmulas → Borradas.</p>` +
+        `<div class="pie-botones"><button type="button" class="boton boton-peligro" data-accion="si-borrar"${hoja.guardando ? ' disabled' : ''}>${hoja.guardando ? 'Borrando…' : 'Sí, borrar'}</button><button type="button" class="boton-claro" data-accion="no-borrar"${hoja.guardando ? ' disabled' : ''}>No</button></div>`;
+    } else if (borrada(i)) {
+      const todos = borradaTodos(i), puede = !todos || puedoPublicar();
+      html = (puede ? `<div class="pie-botones"><button type="button" class="boton" data-accion="recuperar"${hoja.guardando ? ' disabled' : ''}>${hoja.guardando ? 'Recuperando…' : 'Recuperar fórmula'}</button></div>` : '') +
+        `<p class="pie-nota">${!todos ? 'La borraste solo para ti. Si la recuperas, vuelve a salir en tus resultados, tu lista y tu PDF.' : puede ? 'Está borrada para todos. Si la recuperas, vuelve a salir para todos los que usan la calculadora.' : `${D.quien[i] || 'Un editor'} la borró para todos. Solo un editor la puede recuperar.`}</p>`;
+    } else {
+      html = `<div class="pie-botones"><button type="button" class="boton" data-accion="editar">Editar fórmula</button>${estado.locales[i] ? '<button type="button" class="boton-claro" data-accion="quitar-local">Quitar mi cambio</button>' : ''}${D.ed[i] && !estado.locales[i] ? '<button type="button" class="boton-claro" data-accion="libro">Ver cómo venía en el libro</button>' : ''}${botonPDFHoja(i)}<button type="button" class="boton-claro boton-borrar" data-accion="borrar">Borrar fórmula</button></div>` +
+        (estado.fuera[i] ? '<p class="pie-nota">Este producto no sale en el PDF cuando exportas la información.</p>' : '<p class="pie-nota">¿Algo no cuadra con tu libro? Toca «Editar fórmula» y corrige la cantidad, quita o agrega ingredientes.</p>');
+    }
+    pie.innerHTML = html;
+  }
+
+  function validar() {
+    const r = numero(hoja.b.r);
+    const f = hoja.b.f.map((x) => [x.m, numero(x.q)]);
+    if (!f.length) return { msg: 'La fórmula necesita al menos un ingrediente.' };
+    if (f.some(([, q]) => q === null || Number.isNaN(q))) return { msg: 'Escribe la cantidad de cada ingrediente (0 o más). Las que faltan están marcadas en rojo.' };
+    if (!(r > 0)) return { msg: 'Escribe cuánto rinde el lote: tiene que ser más de 0.' };
+    const n = hoja.b.n.trim().replace(/\s+/g, ' '), fam = hoja.b.fam.trim().replace(/\s+/g, ' ');
+    if (puedoPublicar() && !n) return { msg: 'Escribe el nombre del producto.' };
+    return { r, f, n: n || D.pr[hoja.i][0], fam: fam || D.pr[hoja.i][1] || 'VARIOS' };
+  }
+
+  function despuesDeCambiarFormulas() { recalcular(); if (!vistaF.hidden) pintarFichas(); }
+  function guardarLocal(i, r, f) {
+    if (iguales([D.pr[i][2], D.pr[i][3]], [r, f])) delete estado.locales[i];
+    else estado.locales[i] = { r, f, fecha: hoyISO() };
+    guardar();
+    if (hoja && hoja.i === i) { hoja.modo = 'ver'; hoja.b = null; hoja.picker = null; hoja.error = ''; hoja.guardando = false; }
+    despuesDeCambiarFormulas(); pintarHoja();
+  }
+
+  // ---------- Guardar fórmulas en la base, para todos ----------
+  // Cada cambio lleva el número de versión que se tenía a la vista. Si alguien guardó antes,
+  // la base no lo acepta (no cambia ningún renglón) y se avisa, en vez de borrar lo de la otra persona.
+  async function cambiarFormulaEnBase(i, cambios, version = D.verPr[i]) {
+    let res;
+    try { res = await sb.from('formulas').update(cambios).eq('id', D.prId[i]).eq('version', version).select(); }
+    catch (e) { return { error: e }; }
+    if (res.error) return { error: res.error };
+    if (res.data && res.data.length) { aplicarFormula(res.data[0]); return { ok: true }; }
+    let ahora = null;
+    try { ({ data: ahora } = await sb.from('formulas').select('*').eq('id', D.prId[i]).maybeSingle()); } catch (e) { ahora = null; }
+    if (ahora && ahora.version !== version) { aplicarFormula(ahora); return { choque: true, por: ahora.actualizado_por }; }
+    return { error: { code: '42501', message: 'permission denied' } };
+  }
+  // Pone una fórmula que llegó de la base (guardada aquí o por otra persona) y redibuja lo que depende de ella.
+  function aplicarFormula(fila) {
+    const { i } = ponerFormula(fila);
+    if (estado.locales[i] && iguales([D.pr[i][2], D.pr[i][3]], [estado.locales[i].r, estado.locales[i].f])) { delete estado.locales[i]; guardar(); }
+    contarUsos(); pintarUsos(); contarFormulas(); pintarFiltrosPr();
+    despuesDeCambiarFormulas();
+    if (hoja && hoja.i === i && hoja.modo !== 'editar' && !hoja.guardando) pintarHoja();
+    if (hoja && hoja.i === i && hoja.historia && !hoja.historia.cargando) cargarHistoria(i);
+    return i;
+  }
+
+  async function publicarFormula(i, r, f, n = D.pr[i][0], fam = D.pr[i][1]) {
+    const editando = !!hoja && hoja.i === i && hoja.modo === 'editar';
+    hoja.guardando = true; hoja.error = ''; pintarPie();
+    const cambios = { rinde: r, ingredientes: aIds(f) };
+    if (n !== D.pr[i][0]) cambios.nombre = n;
+    if (fam !== D.pr[i][1]) cambios.familia = fam;
+    const res = await cambiarFormulaEnBase(i, cambios, editando ? hoja.base : D.verPr[i]);
+    if (!hoja || hoja.i !== i) { if (res.ok) toast(`Listo: la fórmula de ${D.pr[i][0]} quedó guardada para todos.`); return; }
+    hoja.guardando = false;
+    if (res.ok) {
+      hoja.modo = 'ver'; hoja.b = null; hoja.picker = null; hoja.error = ''; hoja.salir = false; hoja.base = D.verPr[i];
+      pintarHoja();
+      toast(`Listo: la fórmula de ${D.pr[i][0]} quedó guardada para todos.`);
+      return;
+    }
+    if (res.choque) {
+      if (editando) {
+        hoja.base = D.verPr[i]; // si vuelve a tocar Guardar, ya sabe que reemplaza lo de la otra persona
+        hoja.error = `Mientras editabas, ${res.por || 'otra persona'} guardó otro cambio en esta fórmula. Tu versión sigue aquí: si tocas «Guardar para todos» otra vez, reemplazas la suya; si tocas «Cancelar», ves la de esa persona.`;
+        pintarHoja();
+        $('#hq-error')?.scrollIntoView({ block: 'nearest', behavior: reducido() ? 'auto' : 'smooth' });
+      } else { pintarHoja(); toast(`${res.por || 'Otra persona'} acababa de cambiar esta fórmula. Ya ves su versión: revísala y vuelve a intentarlo.`); }
+      return;
+    }
+    hoja.error = res.error && res.error.code === '23505' ? 'Ya hay otra fórmula con ese nombre (puede estar en «Borradas»). Ponle otro.'
+      : mensajeDeError(res.error, 'No se pudo guardar. Revisa tu conexión y vuelve a tocar Guardar.');
+    pintarHoja();
+    if (!editando) toast(hoja.error);
+  }
+
+  // Borrar o recuperar una fórmula. Quien administra la calculadora lo hace para todos; los demás, en su aparato.
+  function despuesDeBorrar(i, borrar) {
+    contarUsos(); pintarUsos(); contarFormulas();
+    despuesDeCambiarFormulas();
+    if (hoja && hoja.i === i) { hoja.borrar = false; hoja.guardando = false; pintarHoja(); pie.querySelector('[data-accion]')?.focus(); }
+  }
+  function borrarLocal(i, borrar) {
+    if (borrar) estado.borradas[i] = { fecha: hoyISO() }; else delete estado.borradas[i];
+    guardar(); despuesDeBorrar(i, borrar);
+    toast(borrar ? `Listo: borraste la fórmula de ${D.pr[i][0]} solo para ti. Si te equivocaste, tócale «Recuperar fórmula».` : `Listo: la fórmula de ${D.pr[i][0]} volvió.`);
+  }
+  async function publicarBorrado(i, borrar) {
+    hoja.guardando = true; pintarPie();
+    const res = await cambiarFormulaEnBase(i, { borrada: borrar });
+    if (hoja && hoja.i === i) { hoja.guardando = false; hoja.borrar = false; }
+    if (res.ok) {
+      if (!borrar && estado.borradas[i]) { delete estado.borradas[i]; guardar(); }
+      despuesDeBorrar(i, borrar);
+      toast(borrar ? `Listo: la fórmula de ${D.pr[i][0]} quedó borrada para todos. Si te equivocaste, tócale «Recuperar fórmula».` : `Listo: la fórmula de ${D.pr[i][0]} volvió para todos.`);
+      return;
+    }
+    if (hoja && hoja.i === i) pintarHoja();
+    toast(res.choque ? `${res.por || 'Otra persona'} acababa de cambiar esta fórmula. Revisa cómo quedó y vuelve a intentarlo.` : mensajeDeError(res.error, 'No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.'));
+  }
+
+  cuerpo.addEventListener('input', (e) => {
+    if (!hoja || hoja.modo !== 'editar') return;
+    const t = e.target;
+    if (t.id === 'picker-q') { hoja.picker.q = t.value; pintarPicker(); return; }
+    if (t.id === 'hq-rinde') { hoja.b.r = t.value; t.removeAttribute('aria-invalid'); refrescarNumeros(); return; }
+    if (t.id === 'hq-nombre') { hoja.b.n = t.value; return; }
+    if (t.id === 'hq-familia') { hoja.b.fam = t.value; return; }
+    const m = /^hq-(\d+)$/.exec(t.id);
+    if (m) { hoja.b.f[Number(m[1])].q = t.value; t.removeAttribute('aria-invalid'); refrescarNumeros(); }
+  });
+  cuerpo.addEventListener('click', (e) => {
+    if (!hoja) return;
+    const elige = e.target.closest('[data-elige]');
+    if (elige && hoja.picker) {
+      const m = Number(elige.dataset.elige), k = hoja.picker.k;
+      let foco = null;
+      if (k < 0) { hoja.b.f.push({ m, q: '' }); foco = 'hq-' + (hoja.b.f.length - 1); }
+      else { hoja.b.f[k].m = m; foco = 'hq-' + k; }
+      hoja.picker = null; pintarCuerpo(); pintarPie();
+      const inp = document.getElementById(foco); if (inp) { inp.focus(); inp.scrollIntoView({ block: 'nearest' }); }
+      return;
+    }
+    const b = e.target.closest('[data-accion]'); if (!b) return;
+    const a = b.dataset.accion;
+    if (a === 'deshacer') { deshacer(Number(b.dataset.h)); return; }
+    if (a === 'quitar') { const k = Number(b.dataset.k); hoja.b.f.splice(k, 1); if (hoja.picker && hoja.picker.k === k) hoja.picker = null; else if (hoja.picker && hoja.picker.k > k) hoja.picker.k--; pintarCuerpo(); pintarPie(); }
+    else if (a === 'cambiar') { hoja.picker = { k: Number(b.dataset.k), q: '' }; pintarCuerpo(); $('#picker-q')?.focus(); }
+    else if (a === 'agregar') { hoja.picker = { k: -1, q: '' }; pintarCuerpo(); const q = $('#picker-q'); if (q) { q.focus(); q.scrollIntoView({ block: 'nearest' }); } }
+    else if (a === 'cerrar-picker') { hoja.picker = null; pintarCuerpo(); }
+    else if (a === 'suma') { const [, f] = formulaActual(); const s = f.reduce((t, [, q]) => t + (Number.isFinite(q) ? q : 0), 0); hoja.b.r = String(Math.round(s * 10000) / 10000); const inp = $('#hq-rinde'); if (inp) { inp.value = hoja.b.r; inp.removeAttribute('aria-invalid'); } refrescarNumeros(); }
+  });
+  pie.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-accion]'); if (!b || !hoja) return;
+    const a = b.dataset.accion, i = hoja.i;
+    if (a === 'editar') { const p = prDe(i); hoja.modo = 'editar'; hoja.b = aBorrador(p[2], p[3], p[0], p[1]); hoja.base = D.verPr[i]; hoja.historia = null; hoja.error = ''; pintarHoja(); $('#hq-0')?.focus(); }
+    else if (a === 'cancelar') { hoja.modo = 'ver'; hoja.b = null; hoja.picker = null; hoja.error = ''; hoja.salir = false; pintarHoja(); }
+    else if (a === 'guardar') {
+      const v = validar();
+      if (v.msg) { hoja.error = v.msg; pintarCuerpo(); $('#hq-error')?.scrollIntoView({ block: 'nearest', behavior: reducido() ? 'auto' : 'smooth' }); return; }
+      if (puedoPublicar()) publicarFormula(i, v.r, v.f, v.n, v.fam);
+      else { guardarLocal(i, v.r, v.f); toast('Listo: la fórmula se guardó solo para ti.'); }
+    }
+    else if (a === 'quitar-local') { delete estado.locales[i]; guardar(); despuesDeCambiarFormulas(); pintarHoja(); toast('Quitaste tu cambio: ves otra vez la fórmula de la calculadora.'); }
+    else if (a === 'pdf') alternarPDF(i, true);
+    else if (a === 'borrar') { hoja.borrar = true; pintarPie(); pie.querySelector('[data-accion="no-borrar"]')?.focus(); }
+    else if (a === 'no-borrar') { hoja.borrar = false; pintarPie(); pie.querySelector('[data-accion="borrar"]')?.focus(); }
+    else if (a === 'si-borrar') { if (puedoPublicar()) publicarBorrado(i, true); else borrarLocal(i, true); }
+    else if (a === 'recuperar') {
+      if (borradaTodos(i)) { if (estado.borradas[i]) { delete estado.borradas[i]; guardar(); } publicarBorrado(i, false); }
+      else borrarLocal(i, false);
+    }
+    else if (a === 'libro') { hoja.modo = 'libro'; pintarHoja(); }
+    else if (a === 'ver') { hoja.modo = 'ver'; pintarHoja(); }
+    else if (a === 'regresar' && D.ed[i]) publicarFormula(i, D.ed[i].antes[0], D.ed[i].antes[1]);
+    else if (a === 'seguir') { hoja.salir = false; pintarPie(); }
+    else if (a === 'salir') cerrarHoja(true);
+  });
+
+  // ---------- Exportar información (PDF) ----------
+  // Arma un PDF con lo que se cambió: el dólar, los precios nuevos, los productos que cambian
+  // de costo y las fórmulas cambiadas. Antes de bajarlo, cualquier producto se puede quitar
+  // para que no salga en el reporte (se recuerda en tu cuenta; en la calculadora no se borra nada).
+  // jsPDF se carga solo cuando alguien va a exportar, para que la calculadora abra rápido.
+  const LIBS_PDF = ['vendor/jspdf.umd.min.js', 'vendor/jspdf.plugin.autotable.min.js'];
+  let libsPDF = null;
+  const cargarScript = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => mal(new Error('No cargó ' + src)); document.head.append(s); });
+  function cargarPDF() {
+    if (window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable) return Promise.resolve(window.jspdf.jsPDF);
+    if (!libsPDF) libsPDF = cargarScript(LIBS_PDF[0]).then(() => cargarScript(LIBS_PDF[1])).then(() => { if (!window.jspdf || !window.jspdf.jsPDF.API.autoTable) throw new Error('jsPDF incompleto'); return window.jspdf.jsPDF; }).catch((e) => { libsPDF = null; throw e; });
+    return libsPDF;
+  }
+  const enPDF = (i) => !estado.fuera[i];
+  const nombrePDF = () => `SANFON-precios-${hoyISO()}.pdf`;
+
+  function reunirReporte() {
+    const { lista: res, faltaDolar } = Calculo.productos(datosEf(), estado.cambios, estado.dolar);
+    const pr = Calculo.costosDeMaterias(D, estado.cambios, estado.dolar);
+    const rango = { sube: 0, poquito: 1, bajo: 2 };
+    const cambiados = res.filter((r) => r.valido && Math.abs(r.razon - 1) > 1e-9)
+      .map((r) => { const venta = estado.ventas[r.i] ?? null; return { r, venta, rec: Calculo.recomendacion(r.razon, venta) }; });
+    cambiados.sort((a, b) => rango[a.rec.estado] - rango[b.rec.estado] || (a.rec.estado === 'bajo' ? a.r.razon - b.r.razon : b.r.razon - a.r.razon));
+    const materias = Object.keys(estado.cambios).map(Number).filter((i) => D.mp[i]).sort((a, b) => D.mp[a][0].localeCompare(D.mp[b][0], 'es'));
+    const formulas = [...new Set([...Object.keys(D.ed), ...Object.keys(estado.locales)].map(Number))].filter((i) => D.pr[i] && !borrada(i)).sort((a, b) => D.pr[a][0].localeCompare(D.pr[b][0], 'es'));
+    // Cada producto que puede salir en el PDF, una sola vez: primero los que cambian de costo.
+    const productos = [], porI = new Map();
+    for (const c of cambiados) { const x = { i: c.r.i, cambio: c, formula: false }; productos.push(x); porI.set(c.r.i, x); }
+    for (const i of formulas) { if (porI.has(i)) porI.get(i).formula = true; else { const x = { i, cambio: null, formula: true }; productos.push(x); porI.set(i, x); } }
+    return { pr, faltaDolar, cambiados, materias, formulas, productos };
+  }
+
+  // ----- La hoja donde se revisa qué va en el PDF -----
+  const dlgE = $('#hoja-exportar'), expCuerpo = $('#exp-cuerpo'), expPie = $('#exp-pie');
+  let rep = null, expBusca = '', exportando = false;
+  const etiquetaEstado = (c) => (c.rec.estado === 'sube' ? `Súbele ${pctAbs(c.rec.cambio)}` : c.rec.estado === 'poquito' ? `Subió ${pctAbs(c.rec.cambio)}: espera` : `Bajó ${pctAbs(c.rec.cambio)}`);
+
+  function abrirExportar() {
+    rep = reunirReporte();
+    if (!rep.materias.length && !rep.productos.length) { toast('Todavía no hay cambios para exportar. Escribe un precio nuevo o corrige una fórmula y vuelve a tocar «Exportar información».'); return; }
+    expBusca = '';
+    pintarExportar();
+    if (!dlgE.open) { try { dlgE.showModal(); } catch (e) { dlgE.setAttribute('open', ''); } }
+    expCuerpo.scrollTop = 0;
+    $('#exp-cerrar').focus();
+    cargarPDF().catch(() => { /* se vuelve a intentar al tocar Descargar */ });
+  }
+  function cerrarExportar() { if (!exportando && dlgE.open) dlgE.close(); }
+
+  function pintarExportar() {
+    let html = '<p class="ayuda">Esto es lo que lleva el PDF. Si no quieres mandar algún producto, tócale «Quitar» y no sale en el reporte. En la calculadora no se borra nada.</p><div class="exp-resumen" id="exp-resumen"></div>';
+    if (rep.productos.length) {
+      html += '<div class="exp-cabeza"><h3>Productos en el PDF</h3><span id="exp-todos"></span></div>';
+      if (rep.productos.length > 8) html += `<input class="buscar" id="exp-buscar" type="search" placeholder="Busca un producto" autocomplete="off" aria-label="Buscar un producto del reporte" value="${esc(expBusca)}">`;
+      html += '<ul class="exp-lista" id="exp-lista"></ul>';
+    } else html += '<p class="hoja-aviso">Con estos precios ningún producto cambia de costo. El PDF lleva los precios nuevos de materia prima.</p>';
+    expCuerpo.innerHTML = html;
+    pintarListaExp(); pintarPieExp();
+  }
+
+  function pintarListaExp() {
+    const dentro = rep.productos.filter((x) => enPDF(x.i)).length, fuera = rep.productos.length - dentro;
+    const datos = [];
+    if (estado.dolar) datos.push(`Dólar a ${pesos(estado.dolar)}`);
+    if (rep.materias.length) datos.push(`${rep.materias.length} ${rep.materias.length === 1 ? 'precio nuevo' : 'precios nuevos'} de materia prima`);
+    if (rep.productos.length) datos.push(`${dentro} de ${rep.productos.length} ${rep.productos.length === 1 ? 'producto' : 'productos'}`);
+    $('#exp-resumen').innerHTML = datos.map((t) => `<span class="exp-dato">${esc(t)}</span>`).join('');
+    const ul = $('#exp-lista'); if (!ul) return;
+    const q = sinAcentos(expBusca.trim());
+    const vis = rep.productos.filter((x) => !q || sinAcentos(D.pr[x.i][0]).includes(q));
+    ul.innerHTML = vis.length ? vis.map((x) => {
+      const [nombre, familia] = D.pr[x.i], afuera = !enPDF(x.i);
+      const tags = [`<span>${esc(familia)}</span>`];
+      if (x.cambio) tags.push(`<span class="exp-tag ${x.cambio.rec.estado}">${esc(etiquetaEstado(x.cambio))}</span>`);
+      if (x.formula) tags.push('<span class="exp-tag formula">Fórmula cambiada</span>');
+      if (afuera) tags.push('<span>No sale en el PDF</span>');
+      const accion = afuera ? `Volver a poner ${nombre} en el PDF` : `Quitar ${nombre} del PDF`;
+      return `<li class="exp-item${afuera ? ' fuera' : ''}"><div class="exp-nombre"><b>${esc(nombre)}</b><small>${tags.join('')}</small></div><button type="button" class="boton-claro exp-quitar" data-exp="${afuera ? 'poner' : 'quitar'}" data-i="${x.i}" aria-label="${esc(accion)}">${afuera ? 'Volver a poner' : '✕ Quitar'}</button></li>`;
+    }).join('') : '<li class="chico">No hay productos con esa búsqueda.</li>';
+    $('#exp-todos').innerHTML = fuera ? `<button type="button" class="enlace" data-exp="todos">Volver a poner ${fuera === 1 ? 'el que quitaste' : `los ${fuera} que quitaste`}</button>` : '';
+  }
+
+  function pintarPieExp() {
+    const dentro = rep.productos.filter((x) => enPDF(x.i)).length;
+    const nada = !rep.materias.length && !dentro;
+    const nota = nada ? 'Quitaste todos los productos: pon al menos uno para armar el PDF.'
+      : rep.productos.length ? `Van ${dentro} de ${rep.productos.length} ${rep.productos.length === 1 ? 'producto' : 'productos'}. El archivo se llama «${nombrePDF()}».`
+      : `El archivo se llama «${nombrePDF()}».`;
+    expPie.innerHTML = `<div class="pie-botones"><button type="button" class="boton boton-grande" data-exp="descargar"${exportando || nada ? ' disabled' : ''}>${exportando ? 'Preparando el PDF…' : 'Descargar PDF'}</button><button type="button" class="boton-claro" data-exp="cerrar"${exportando ? ' disabled' : ''}>Cancelar</button></div><p class="pie-nota">${esc(nota)}</p>`;
+  }
+
+  function cambiarFuera(i, quitar) {
+    if (quitar) estado.fuera[i] = true; else delete estado.fuera[i];
+    guardar(); pintarListaExp(); pintarPieExp(); refrescarPDF();
+    $(`#exp-lista [data-i="${i}"]`)?.focus();
+  }
+
+  // El mismo «Quitar del PDF» está en cada producto del resultado y en la hoja de su fórmula.
+  function pintarPDFTarjeta(li, i) {
+    const b = li.querySelector('.boton-pdf'); if (!b) return;
+    const afuera = !!estado.fuera[i];
+    li.classList.toggle('fuera-pdf', afuera);
+    b.textContent = afuera ? 'Volver a poner en el PDF' : '✕ Quitar del PDF';
+    const chip = li.querySelector('.chip-pdf'); if (chip) chip.hidden = !afuera;
+  }
+  function botonPDFHoja(i) {
+    if (!estado.fuera[i] && !esCorregida(i) && !tarjetas.has(i)) return ''; // no sale en el reporte: no hay nada que quitar
+    return `<button type="button" class="boton-claro" data-accion="pdf">${estado.fuera[i] ? 'Volver a poner en el PDF' : '✕ Quitar del PDF'}</button>`;
+  }
+  function refrescarPDF() {
+    for (const [i, li] of tarjetas) pintarPDFTarjeta(li, i);
+    if (hoja && hoja.modo === 'ver' && !hoja.salir) pintarPie();
+    if (!vistaF.hidden) pintarFichas();
+  }
+  function alternarPDF(i, desdeHoja = false) {
+    if (estado.fuera[i]) delete estado.fuera[i]; else estado.fuera[i] = true;
+    guardar(); refrescarPDF();
+    if (desdeHoja) pie.querySelector('[data-accion="pdf"]')?.focus();
+    toast(estado.fuera[i] ? `«${D.pr[i][0]}» ya no sale en el PDF. Lo puedes volver a poner cuando quieras.` : `«${D.pr[i][0]}» vuelve a salir en el PDF.`);
+  }
+  dlgE.addEventListener('click', (e) => {
+    if (e.target === dlgE) { cerrarExportar(); return; }
+    const b = e.target.closest('[data-exp]'); if (!b || !rep) return;
+    const a = b.dataset.exp;
+    if (a === 'quitar') cambiarFuera(Number(b.dataset.i), true);
+    else if (a === 'poner') cambiarFuera(Number(b.dataset.i), false);
+    else if (a === 'todos') { for (const x of rep.productos) delete estado.fuera[x.i]; guardar(); pintarListaExp(); pintarPieExp(); refrescarPDF(); $('#exp-lista')?.querySelector('button')?.focus(); }
+    else if (a === 'descargar') exportar();
+    else if (a === 'cerrar') cerrarExportar();
+  });
+  expCuerpo.addEventListener('input', (e) => { if (e.target.id === 'exp-buscar') { expBusca = e.target.value; pintarListaExp(); } });
+  dlgE.addEventListener('cancel', (e) => { e.preventDefault(); cerrarExportar(); });
+  dlgE.addEventListener('close', () => { if (toastEl.parentNode !== app) app.append(toastEl); });
+  $('#exp-cerrar').addEventListener('click', cerrarExportar);
+  for (const b of [$('#exportar'), $('#exportar-2')]) {
+    b.addEventListener('click', abrirExportar);
+    for (const ev of ['pointerenter', 'focus', 'touchstart']) b.addEventListener(ev, () => cargarPDF().catch(() => { /* nada */ }), { once: true, passive: true });
+  }
+
+  async function exportar() {
+    if (exportando || !rep) return;
+    exportando = true; pintarPieExp();
+    const nombre = nombrePDF();
+    let aviso = '', paso = 'cargar';
+    try {
+      const jsPDF = await cargarPDF();
+      paso = 'armar';
+      const doc = armarPDF(jsPDF, rep);
+      paso = 'guardar';
+      doc.save(nombre);
+      aviso = `Listo: se bajó «${nombre}». Ya lo puedes enviar.`; exportando = false; cerrarExportar();
+    } catch (e) {
+      const code = e && e.code;
+      aviso = code === 'declined' ? 'No se guardó el PDF. Toca «Descargar PDF» cuando quieras bajarlo.'
+        : code === 'rate_limited' ? 'Ya hay una descarga esperando tu respuesta. Contesta esa primero.'
+        : code === 'host_unavailable' ? 'Esta app no puede guardar archivos. Abre la calculadora en un navegador o en una computadora para bajar el PDF.'
+        : code === 'too_large' ? 'El PDF quedó demasiado grande. Quita algunos productos y vuelve a tocar «Descargar PDF».'
+        : code && code !== 'bad_request' && code !== 'transform_error' ? 'Aquí no se pueden guardar archivos. Abre la calculadora en el navegador de una computadora para bajar el PDF.'
+        : paso === 'cargar' ? 'No se pudo preparar el PDF. Revisa tu conexión y vuelve a tocar «Descargar PDF».'
+        : 'Algo falló al armar el PDF. Quita el último producto o precio que cambiaste y vuelve a tocar «Descargar PDF».';
+      if (paso === 'armar' && window.console) console.error('Error al armar el PDF', e);
+    } finally {
+      exportando = false;
+      if (dlgE.open) pintarPieExp();
+      if (aviso) toast(aviso);
+    }
+  }
+
+  // ----- El PDF -----
+  // Las letras estándar del PDF solo traen el alfabeto latino básico: los signos raros se cambian por uno parecido.
+  const latin1 = (s) => String(s ?? '').replace(/[−–—]/g, '-').replace(/…/g, '...').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[ -​  ]/g, ' ').replace(/[^\x00-\xff]/g, '');
+  const altoLinea = (pt) => pt * 0.3528 * 1.15;
+
+  function armarPDF(jsPDF, R) {
+    const T = latin1;
+    const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14, ANCHO = W - 2 * M;
+    const C = { banda: [14, 51, 37], bandaT: [234, 245, 238], bandaT2: [169, 200, 182], etiqueta: [244, 195, 31], tinta: [15, 34, 25], tinta2: [70, 89, 79], tinta3: [111, 130, 120], linea: [213, 224, 217], hoja2: [245, 249, 246], sube: [184, 54, 27], subeS: [251, 232, 226], poco: [42, 91, 181], pocoS: [230, 237, 250], baja: [17, 118, 66], bajaS: [224, 241, 231], aviso: [133, 86, 0], avisoS: [252, 241, 212] };
+    const COLOR = { sube: C.sube, poquito: C.poco, bajo: C.baja };
+    const ya = new Date();
+    const fecha = ya.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+    const hora = ya.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
+    doc.setProperties({ title: T(`Reporte de precios SANFON, ${fecha}`), subject: T('Cambios de precios y fórmulas'), creator: 'Calculadora de precios SANFON' });
+    const letra = (pt, estilo = 'normal', color = C.tinta) => { doc.setFont('helvetica', estilo); doc.setFontSize(pt); doc.setTextColor(...color); };
+    let y = 0;
+    const nuevaPagina = () => { doc.addPage(); y = 20; };
+    const espacio = (mm) => { if (y + mm > H - 18) nuevaPagina(); };
+
+    // Portada: la franja verde con el sello, como en la calculadora.
+    doc.setFillColor(...C.banda); doc.rect(0, 0, W, 38, 'F');
+    doc.setFillColor(...C.etiqueta); doc.rect(0, 38, W, 1.2, 'F');
+    doc.setDrawColor(...C.etiqueta); doc.setLineWidth(0.6); doc.circle(M + 5.5, 11.5, 5.5, 'S');
+    letra(7, 'bold', C.etiqueta); doc.text('S&F', M + 5.5, 12.8, { align: 'center' });
+    letra(10, 'bold', C.bandaT); doc.text('SANFON', M + 14, 10.6, { charSpace: 0.6 });
+    letra(8, 'normal', C.bandaT2); doc.text('S&F Industria de la Limpieza', M + 14, 15);
+    letra(8.5, 'normal', C.bandaT2); doc.text(T(`${fecha}, ${hora}`), W - M, 10.6, { align: 'right' });
+    letra(20, 'bold', [255, 255, 255]); doc.text('Reporte de cambios de precios', M, 30);
+    y = 48;
+
+    // Resumen
+    const inc = R.cambiados.filter((c) => enPDF(c.r.i));
+    const n = { sube: 0, poquito: 0, bajo: 0 }; for (const c of inc) n[c.rec.estado]++;
+    const formulas = R.formulas.filter(enPDF);
+    const meta = [estado.dolar ? `Dólar: ${pesos(estado.dolar)}` : 'Dólar: no se escribió', `${R.materias.length} ${R.materias.length === 1 ? 'materia prima' : 'materias primas'} con precio nuevo`, `${formulas.length} ${formulas.length === 1 ? 'fórmula cambiada' : 'fórmulas cambiadas'}`];
+    letra(9, 'normal', C.tinta2); doc.text(T(meta.join('   ·   ')), M, y); y += 7;
+    let tit;
+    if (!R.materias.length) tit = 'No cambiaron precios de materias primas. Este reporte trae las fórmulas que se cambiaron.';
+    else if (!inc.length) tit = R.cambiados.length ? 'Este reporte trae los precios nuevos de materias primas.' : 'Con estos precios, ningún producto cambia de costo.';
+    else {
+      const top = inc[0].r;
+      tit = `${inc.length} ${inc.length === 1 ? 'producto cambia' : 'productos cambian'} de costo. ` + (n.sube
+        ? `${n.sube} ${n.sube === 1 ? 'necesita' : 'necesitan'} subir de precio; el que más sube es ${top.nombre}, ${pct(top.razon - 1)}.`
+        : n.poquito ? 'Ninguno sube más de 1 %, así que todavía no hace falta subir precios.' : 'Todos bajan de costo: conviene dejar los precios.');
+    }
+    letra(12.5, 'bold'); const lt = doc.splitTextToSize(T(tit), ANCHO); doc.text(lt, M, y); y += lt.length * altoLinea(12.5) + 3;
+    if (inc.length) {
+      const sep = 4, w = (ANCHO - 2 * sep) / 3, h = 19;
+      [['sube', 'Súbeles el precio', C.subeS], ['poquito', 'Subieron poquito', C.pocoS], ['bajo', 'Bajaron de costo', C.bajaS]].forEach(([k, t, fondo], j) => {
+        const x = M + j * (w + sep);
+        doc.setFillColor(...fondo); doc.roundedRect(x, y, w, h, 2.5, 2.5, 'F');
+        letra(18, 'bold', COLOR[k]); doc.text(String(n[k]), x + 4, y + 9.5);
+        letra(8.5, 'bold', COLOR[k]); doc.text(T(t), x + 4, y + 15);
+      });
+      y += h + 6;
+    }
+    if (R.faltaDolar.length) {
+      const txt = `Falta el dólar: ${R.faltaDolar.length === 1 ? 'una materia prima está' : R.faltaDolar.length + ' materias primas están'} en dólares y no ${R.faltaDolar.length === 1 ? 'cuenta' : 'cuentan'} en los costos de este reporte.`;
+      letra(9, 'bold', C.aviso); const ls = doc.splitTextToSize(T(txt), ANCHO - 8); const h = ls.length * altoLinea(9) + 5;
+      doc.setFillColor(...C.avisoS); doc.roundedRect(M, y, ANCHO, h, 2, 2, 'F'); doc.text(ls, M + 4, y + 2.5 + altoLinea(9) * 0.78); y += h + 6;
+    }
+
+    function seccion(titulo, sub) {
+      espacio(32);
+      letra(13.5, 'bold'); doc.text(T(titulo), M, y);
+      doc.setDrawColor(...C.banda); doc.setLineWidth(0.5); doc.line(M, y + 2.2, W - M, y + 2.2); y += 7.5;
+      if (sub) { letra(9, 'normal', C.tinta2); const ls = doc.splitTextToSize(T(sub), ANCHO); doc.text(ls, M, y); y += ls.length * altoLinea(9) + 2.5; }
+    }
+    const tabla = (op) => {
+      doc.autoTable({
+        // Un renglón nunca se parte entre dos páginas: se pasa completo a la siguiente.
+        theme: 'plain', startY: y, margin: { left: M, right: M, top: 18, bottom: 18 }, rowPageBreak: 'avoid',
+        styles: { font: 'helvetica', fontSize: 8.5, textColor: C.tinta, cellPadding: 2, lineColor: C.linea, lineWidth: { bottom: 0.2 }, valign: 'middle', overflow: 'linebreak' },
+        headStyles: { fillColor: C.banda, textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8, lineWidth: 0 },
+        footStyles: { fillColor: [255, 255, 255], textColor: C.tinta, fontStyle: 'bold', lineColor: C.tinta, lineWidth: { top: 0.4 } },
+        alternateRowStyles: { fillColor: C.hoja2 },
+        ...op,
+      });
+      y = doc.lastAutoTable.finalY + 9;
+    };
+
+    // Precios nuevos de materias primas
+    if (R.materias.length) {
+      seccion('Precios nuevos de materias primas', 'Lo que va a costar cada materia prima, por kilo o por litro. Las que no aparecen se quedan con su precio de hoy.');
+      const filasM = R.materias.map((i) => {
+        const c = estado.cambios[i], u = uCorta(i), hoy0 = D.mp[i][3], falta = R.faltaDolar.includes(i);
+        const usd = c.precio.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+        const nuevo = c.moneda === 'USD' ? (falta ? `US$${usd} /${u}\n(falta el dólar)` : `US$${usd} × ${pesos(estado.dolar)}\n= ${pesos(R.pr.ahora[i])} /${u}`) : `${pesos(c.precio)} /${u}`;
+        const d = !falta && R.pr.antes[i] > 0 ? R.pr.ahora[i] / R.pr.antes[i] - 1 : null;
+        const cambio = falta ? 'falta el dólar' : d !== null ? pct(d) : 'precio nuevo';
+        return { d, celdas: [D.mp[i][0], D.mp[i][1], hoy0 === null ? 'sin precio' : `${pesos(hoy0)} /${u}`, nuevo, cambio, `${usos[i]} ${usos[i] === 1 ? 'producto' : 'productos'}`].map(T) };
+      });
+      tabla({
+        head: [['Materia prima', 'Grupo', 'Precio de hoy', 'Precio nuevo', 'Cambio', 'Se usa en']], body: filasM.map((f) => f.celdas),
+        columnStyles: { 0: { fontStyle: 'bold', cellWidth: 52 }, 1: { cellWidth: 28, textColor: C.tinta2 }, 2: { halign: 'right', cellWidth: 27 }, 3: { halign: 'right', cellWidth: 38 }, 4: { halign: 'right', cellWidth: 20, fontStyle: 'bold' }, 5: { halign: 'right' } },
+        didParseCell: (h) => {
+          if (h.section === 'head') { if (h.column.index >= 2) h.cell.styles.halign = 'right'; return; }
+          if (h.section === 'body' && h.column.index === 4) { const d = filasM[h.row.index].d; h.cell.styles.textColor = d > 0 ? C.sube : d < 0 ? C.baja : C.aviso; }
+        },
+      });
+    }
+
+    // Productos que cambian de costo
+    if (inc.length) {
+      seccion('Productos que cambian de costo', 'Lo que cuesta hacer 1 kg o litro con los precios de este reporte. Para no perder el margen, el precio sube en la misma proporción que el costo.');
+      const filasP = inc.map(({ r, rec, venta }) => {
+        const dif = r.costoAhora - r.costoAntes;
+        const hacer = rec.estado === 'sube' ? `Súbele ${pctAbs(rec.cambio)}` : rec.estado === 'poquito' ? 'Subió poquito: espera' : 'Bajó: deja tu precio';
+        const vta = !venta ? '-' : rec.estado === 'sube' && rec.sugerido ? `Hoy ${pesosC(venta)}\nVéndelo en ${pesosC(rec.sugerido)}` : `Hoy ${pesosC(venta)}\nDéjalo igual`;
+        let pq = r.motivos.slice(0, 2).map((x) => `${D.mp[x.m][0]}: ${x.porKg > 0 ? '+' : '-'}${monto(x.porKg)}`).join('\n');
+        if (r.motivos.length > 2) pq += `\ny ${r.motivos.length - 2} más`;
+        if (r.sinPrecio.length) pq += `\nOjo: falta el precio de ${r.sinPrecio.map((m) => D.mp[m][0]).join(', ')}`;
+        return { estado: rec.estado, familia: r.familia, celdas: [r.nombre, `antes ${pesos(r.costoAntes)}\nahora ${pesos(r.costoAhora)}`, `${dif >= 0 ? '+' : '-'}${pesos(Math.abs(dif))}\n${pct(rec.cambio)}`, hacer, vta, pq].map(T) };
+      });
+      // Al dibujar, cada renglón se busca por sus celdas: si la tabla lo pasa a otra página, su número cambia.
+      const filaDe = new Map(filasP.map((f) => [f.celdas, f]));
+      tabla({
+        head: [['Producto', 'Costo por kg o L', 'Cambio', 'Qué hacer', 'Precio de venta', 'Por qué cambia']].map((f) => f.map(T)), body: filasP.map((f) => f.celdas),
+        columnStyles: { 0: { fontStyle: 'bold', cellWidth: 46, cellPadding: { top: 2, bottom: 6.5, left: 4, right: 2 } }, 1: { cellWidth: 30, halign: 'right' }, 2: { cellWidth: 22, halign: 'right', fontStyle: 'bold' }, 3: { cellWidth: 27, fontStyle: 'bold' }, 4: { cellWidth: 30 }, 5: { fontSize: 7.5, textColor: C.tinta2 } },
+        didParseCell: (h) => {
+          if (h.section === 'head') { if (h.column.index === 0) h.cell.styles.cellPadding = { top: 2, bottom: 2, left: 4, right: 2 }; if (h.column.index === 1 || h.column.index === 2) h.cell.styles.halign = 'right'; return; }
+          if (h.section === 'body' && (h.column.index === 2 || h.column.index === 3)) h.cell.styles.textColor = COLOR[filasP[h.row.index].estado];
+        },
+        didDrawCell: (h) => {
+          if (h.section !== 'body' || h.column.index !== 0) return;
+          const f = filaDe.get(h.row.raw) || filasP[h.row.index];
+          if (!f) return;
+          doc.setFillColor(...COLOR[f.estado]); doc.rect(h.cell.x, h.cell.y, 1.3, h.cell.height, 'F');
+          letra(6.8, 'normal', C.tinta3); doc.text(T(f.familia.toUpperCase()), h.cell.x + 4, h.cell.y + h.cell.height - 2.4);
+        },
+      });
+    }
+
+    // Fórmulas cambiadas
+    if (formulas.length) {
+      seccion('Fórmulas cambiadas', 'Cantidades por lote. El costo de cada ingrediente usa los precios de este reporte.');
+      const suma = (f) => { const m = new Map(); for (const [k, q] of f) m.set(k, (m.get(k) ?? 0) + (Number.isFinite(q) ? q : 0)); return m; };
+      for (const i of formulas) {
+        const loc = estado.locales[i], ed = D.ed[i];
+        const [rA, fA] = loc ? [D.pr[i][2], D.pr[i][3]] : ed.antes;
+        const [, , rH, fH] = prDe(i);
+        const dA = detalle(rA, fA, R.pr), dH = detalle(rH, fH, R.pr);
+        espacio(38);
+        letra(11, 'bold'); const ln = doc.splitTextToSize(T(D.pr[i][0]), ANCHO); doc.text(ln, M, y); y += ln.length * altoLinea(11) + 0.5;
+        const quien = loc ? `Cambiada solo para ${ctx.perfil.nombre || ctx.usuario.email} el ${fechaBonita(loc.fecha)}; se compara con la fórmula de la calculadora.` : `Corregida para todos el ${fechaBonita(ed.fecha)}; se compara con cómo venía en el libro.`;
+        const costo = dA.kgH > 0 && dH.kgH !== null ? ` Costo por kg o L: ${pesos(dA.kgH)} antes y ${pesos(dH.kgH)} ahora (${pct(dH.kgH / dA.kgH - 1)}).` : '';
+        letra(8.5, 'normal', C.tinta2); const ls = doc.splitTextToSize(T(`${D.pr[i][1]} · ${quien}${costo}`), ANCHO); doc.text(ls, M, y); y += ls.length * altoLinea(8.5) + 2.5;
+        const a = suma(fA), h = suma(fH);
+        const orden = [...h.keys(), ...[...a.keys()].filter((k) => !h.has(k))];
+        const filasF = orden.map((m) => {
+          const qa = a.get(m), qh = h.get(m), u = m >= 0 ? uCorta(m) : 'kg';
+          const nom = m >= 0 && D.mp[m] ? D.mp[m][0] : 'Ingrediente que no está en la lista de precios';
+          const que = qa === undefined ? 'Se agregó' : qh === undefined ? 'Se quitó' : Math.abs(qa - qh) > 1e-9 ? 'Cambió la cantidad' : '';
+          return { cambia: !!que, celdas: [nom, qa === undefined ? '-' : `${cant(qa)} ${u}`, qh === undefined ? '-' : `${cant(qh)} ${u}`, qh === undefined || m < 0 ? '-' : pesos(qh * R.pr.ahora[m]), que].map(T) };
+        });
+        const rindeCambia = Math.abs((rA || 0) - (rH || 0)) > 1e-9;
+        tabla({
+          head: [['Ingrediente', 'Antes', 'Ahora', 'Cuesta en el lote', 'Qué cambió']].map((f) => f.map(T)), body: filasF.map((f) => f.celdas),
+          foot: [['Rinde el lote', cant(rA), cant(rH), `Lote: ${pesos(dH.loteH)}`, rindeCambia ? 'Cambió lo que rinde' : ''].map(T)],
+          columnStyles: { 0: { cellWidth: 70 }, 1: { halign: 'right', cellWidth: 26 }, 2: { halign: 'right', cellWidth: 26 }, 3: { halign: 'right', cellWidth: 30 } },
+          didParseCell: (hh) => {
+            if (hh.section === 'head') { if (hh.column.index >= 1 && hh.column.index <= 3) hh.cell.styles.halign = 'right'; return; }
+            if (hh.section === 'foot') { if (hh.column.index >= 1 && hh.column.index <= 3) hh.cell.styles.halign = 'right'; if (hh.column.index === 4) hh.cell.styles.textColor = C.aviso; return; }
+            const f = filasF[hh.row.index];
+            if (f.cambia) { hh.cell.styles.fontStyle = 'bold'; hh.cell.styles.fillColor = C.avisoS; if (hh.column.index === 4) hh.cell.styles.textColor = C.aviso; }
+            else if (hh.column.index > 0) hh.cell.styles.textColor = C.tinta2;
+          },
+        });
+      }
+    }
+
+    // Cómo se sacan las cuentas
+    seccion('Cómo se sacan las cuentas');
+    const notas = [
+      'Costo por kg o litro = lo que cuesta el lote completo ÷ lo que rinde. Lo que cuesta el lote es la suma de cantidad × precio de cada ingrediente.',
+      'Para no perder el margen, el precio sube en la misma proporción que el costo, redondeado hacia arriba al peso. Nunca se recomienda bajar: si el costo baja, se deja el precio y se gana más.',
+      'Si el costo sube menos de 1 %, todavía no se pide subir, para no mover precios por centavos.',
+      'Las materias primas que no aparecen en este reporte se quedan con su precio de hoy: el de compra en SICAR (2 de diciembre de 2026) o, si no está en SICAR, el del libro. Las fórmulas vienen del libro «FORMULARIO S & F INDUSTRIA».',
+    ];
+    for (const t of notas) {
+      letra(8.5, 'normal', C.tinta2);
+      const ls = doc.splitTextToSize(T(t), ANCHO - 5); espacio(ls.length * altoLinea(8.5) + 2);
+      doc.setFillColor(...C.banda); doc.circle(M + 1.2, y - 1, 0.7, 'F');
+      doc.text(ls, M + 5, y); y += ls.length * altoLinea(8.5) + 2;
+    }
+
+    // Encabezado chico y pie en cada página
+    const total = doc.getNumberOfPages();
+    for (let p = 1; p <= total; p++) {
+      doc.setPage(p);
+      if (p > 1) {
+        doc.setFillColor(...C.banda); doc.rect(0, 0, W, 9, 'F');
+        letra(7.5, 'bold', C.bandaT); doc.text('SANFON', M, 5.8, { charSpace: 0.4 });
+        letra(7.5, 'normal', C.bandaT2); doc.text(T(`Reporte de cambios de precios · ${fecha}`), M + 15, 5.8);
+      }
+      doc.setDrawColor(...C.linea); doc.setLineWidth(0.2); doc.line(M, H - 11, W - M, H - 11);
+      letra(7.5, 'normal', C.tinta3);
+      doc.text(T(`Calculadora de precios SANFON · Hecho el ${fecha}, ${hora}`), M, H - 6.5);
+      doc.text(T(`Página ${p} de ${total}`), W - M, H - 6.5, { align: 'right' });
+    }
+    return doc;
+  }
+
+  // ---------- Borrar todo, con confirmación en la página ----------
+  const zonaBorrar = $('#borrar-zona');
+  function botonBorrar() {
+    zonaBorrar.innerHTML = '<button class="boton-claro" type="button" id="borrar">Borrar lo que escribí</button>';
+    zonaBorrar.querySelector('button').addEventListener('click', () => {
+      zonaBorrar.innerHTML = '<span>Se borran el dólar, los precios nuevos, tus precios de venta, las fórmulas que cambiaste solo para ti y los productos que quitaste del PDF. Las fórmulas que borraste solo para ti vuelven a aparecer. Las fórmulas y precios de todos no se tocan.</span><button class="boton-claro" type="button" id="si-borrar">Sí, borrar</button><button class="boton-claro" type="button" id="no-borrar">No</button>';
+      zonaBorrar.querySelector('#no-borrar').addEventListener('click', botonBorrar);
+      zonaBorrar.querySelector('#si-borrar').addEventListener('click', () => {
+        estado = vacio(); guardar();
+        dolar.value = '';
+        for (const [, li] of filas) { const inp = li.querySelector('input'); if (inp) inp.value = ''; li.querySelectorAll('.moneda button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === 'MXN')); }
+        for (const [, li] of tarjetas) li.remove(); tarjetas.clear();
+        contarUsos(); pintarUsos(); contarFormulas();
+        recalcular(); botonBorrar();
+      });
+    });
+  }
+  botonBorrar();
+
+  // ---------- Materias primas que llegan de la base ----------
+  function aplicarMateria(fila) {
+    const { i } = ponerMateria(fila);
+    resolverLigas();
+    contarUsos(); refrescarFilaMp(i); pintarUsos();
+    recalcular(); pintarLista();
+    return i;
+  }
+
+  // ---------- Guardar los precios nuevos como «precio de hoy», para todos (editores) ----------
+  let ofiConfirmar = false, ofiGuardando = false;
+  const listosParaHoy = () => Object.keys(estado.cambios).map(Number).filter((i) => D.mp[i] && D.mp[i][4] < 0 && !precios.faltaDolar.includes(i) && Number.isFinite(precios.ahora[i]));
+  function pintarOficializar() {
+    const ofi = document.getElementById('oficializar');
+    const lista = puedeEditar ? listosParaHoy() : [];
+    ofi.hidden = !lista.length;
+    if (!lista.length) { ofiConfirmar = false; ofi.textContent = ''; return; }
+    const n = lista.length, uno = n === 1, usd = lista.some((i) => estado.cambios[i].moneda === 'USD');
+    const cuales = uno ? 'este precio' : `estos ${n} precios`;
+    if (ofiConfirmar) ofi.innerHTML = `<p><b>¿Guardar ${cuales} como ${uno ? 'el' : 'los'} de hoy, para todos?</b> Desde ahora la calculadora parte de ${uno ? 'él' : 'ellos'}${usd ? ` (los que pagas en dólares se guardan en pesos, al dólar de ${esc(pesos(estado.dolar))})` : ''}. Queda anotado quién lo hizo.</p>` +
+      `<div class="pie-botones"><button type="button" class="boton" data-ofi="si"${ofiGuardando ? ' disabled' : ''}>${ofiGuardando ? 'Guardando…' : 'Sí, guardar'}</button><button type="button" class="boton-claro" data-ofi="no"${ofiGuardando ? ' disabled' : ''}>No</button></div>`;
+    else ofi.innerHTML = `<p>¿Ya son los precios reales de compra? Guárdalos como «precio de hoy» y todos calculan con ellos.</p><div class="pie-botones"><button type="button" class="boton-claro" data-ofi="pedir">Guardar ${cuales} como ${uno ? 'el' : 'los'} de hoy</button></div>`;
+  }
+  $('#oficializar').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-ofi]'); if (!b || ofiGuardando) return;
+    const a = b.dataset.ofi;
+    if (a === 'pedir') { ofiConfirmar = true; pintarOficializar(); $('#oficializar [data-ofi="no"]')?.focus(); return; }
+    if (a === 'no') { ofiConfirmar = false; pintarOficializar(); return; }
+    const lista = listosParaHoy();
+    const cambios = lista.map((i) => ({ id: D.mpId[i], precio: Math.round(precios.ahora[i] * 1e6) / 1e6 }));
+    ofiGuardando = true; pintarOficializar();
+    let res;
+    try { res = await sb.rpc('guardar_precios', { cambios }); } catch (err) { res = { error: err }; }
+    ofiGuardando = false;
+    if (res.error) { pintarOficializar(); toast(mensajeDeError(res.error, 'No se pudieron guardar los precios. Revisa tu conexión y vuelve a intentarlo.')); return; }
+    for (const fila of res.data || []) ponerMateria(fila);
+    resolverLigas();
+    for (const i of lista) { delete estado.cambios[i]; if (estado.ejemplo !== null && Number(estado.ejemplo) === i) estado.ejemplo = null; }
+    guardar(); contarUsos();
+    for (const i of lista) refrescarFilaMp(i);
+    ofiConfirmar = false;
+    recalcular(); pintarLista();
+    toast(lista.length === 1 ? `Listo: el precio de hoy de ${D.mp[lista[0]][0]} quedó guardado para todos.` : `Listo: ${lista.length} precios de hoy quedaron guardados para todos.`);
+  });
+
+  // ---------- Agregar una materia prima (editores) ----------
+  const fMateria = $('#f-materia');
+  $('#agregar-materia').hidden = !puedeEditar;
+  fMateria.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const el = fMateria.elements, boton = fMateria.querySelector('button[type="submit"]');
+    const nombre = el.nombre.value.trim().replace(/\s+/g, ' '), precio = numero(el.precio.value);
+    if (!nombre) { el.nombre.focus(); return; }
+    if (Number.isNaN(precio)) { toast('Escribe el precio con números, por ejemplo 35.50, o déjalo vacío.'); el.precio.focus(); return; }
+    boton.disabled = true;
+    let res;
+    try { res = await sb.from('materias').insert({ nombre, grupo: el.grupo.value, unidad: el.unidad.value, precio }).select(); } catch (err) { res = { error: err }; }
+    boton.disabled = false;
+    if (res.error || !res.data || !res.data.length) { toast(res.error && res.error.code === '23505' ? `Ya hay una materia prima que se llama «${nombre}».` : mensajeDeError(res.error, 'No se pudo agregar. Revisa tu conexión y vuelve a intentarlo.')); return; }
+    fMateria.reset(); $('#agregar-materia').open = false;
+    const i = aplicarMateria(res.data[0]);
+    buscar.value = D.mp[i][0]; pintarLista();
+    filas.get(i)?.scrollIntoView({ block: 'center', behavior: reducido() ? 'auto' : 'smooth' });
+    toast(`Se agregó «${D.mp[i][0]}». Ya la puedes usar en las fórmulas.`);
+  });
+
+  // ---------- Crear una fórmula nueva (editores) ----------
+  const fFormula = $('#f-formula');
+  $('#agregar-formula').hidden = !puedeEditar;
+  fFormula.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const el = fFormula.elements, boton = fFormula.querySelector('button[type="submit"]');
+    const nombre = el.nombre.value.trim().replace(/\s+/g, ' '), familia = el.familia.value.trim().replace(/\s+/g, ' ') || 'VARIOS';
+    if (!nombre) { el.nombre.focus(); return; }
+    boton.disabled = true;
+    let res;
+    try { res = await sb.from('formulas').insert({ nombre, familia, rinde: 0, ingredientes: [] }).select(); } catch (err) { res = { error: err }; }
+    boton.disabled = false;
+    if (res.error || !res.data || !res.data.length) { toast(res.error && res.error.code === '23505' ? `Ya hay una fórmula que se llama «${nombre}» (puede estar en «Borradas»).` : mensajeDeError(res.error, 'No se pudo crear la fórmula. Revisa tu conexión y vuelve a intentarlo.')); return; }
+    fFormula.reset(); $('#agregar-formula').open = false;
+    const i = aplicarFormula(res.data[0]);
+    abrirHoja(i, { modo: 'editar', b: aBorrador('', [], D.pr[i][0], D.pr[i][1]) });
+    toast(`Se creó «${D.pr[i][0]}». Agrega lo que lleva y cuánto rinde el lote, y toca «Guardar para todos».`);
+  });
+
+  // ---------- Quién entró, si ya se guardó, y salir ----------
+  const NOMBRE_ROL = { pendiente: 'pendiente', lector: 'lector', editor: 'editor', admin: 'administrador' };
+  let usuarios = null;
+  function pintarSesion() {
+    const pendientes = usuarios ? usuarios.filter((u) => u.rol === 'pendiente').length : 0;
+    $('#sesion').innerHTML = `<span class="sesion-quien"><b>${esc(ctx.perfil.nombre || ctx.usuario.email)}</b><small>${esc(NOMBRE_ROL[rol] || rol)} · <span class="nube" id="nube"></span></small></span>` +
+      (esAdmin ? `<button type="button" class="boton-banda" id="ver-usuarios">Usuarios${pendientes ? ` <span class="cuenta" title="${pendientes} ${pendientes === 1 ? 'espera' : 'esperan'} aprobación">${pendientes}</span>` : ''}</button>` : '') +
+      '<button type="button" class="boton-banda" id="salir">Salir</button>';
+    pintarNube();
+  }
+  async function salir(boton) {
+    boton.disabled = true; boton.textContent = 'Saliendo…';
+    if (nubePend) await subirEscenario();
+    if (!nubePend) { try { localStorage.removeItem(LOCAL); } catch (e) { /* nada */ } } // en una computadora prestada no queda nada tuyo
+    try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* igual se recarga */ }
+    location.reload();
+  }
+  $('#sesion').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'salir') salir(b);
+    else if (b.id === 'ver-usuarios') abrirUsuarios();
+  });
+
+  // ---------- Usuarios: aprobar cuentas y cambiar roles (administradores) ----------
+  const dlgU = $('#hoja-usuarios'), usuCuerpo = $('#usu-cuerpo');
+  const ROLES = [['pendiente', 'Pendiente'], ['lector', 'Lector'], ['editor', 'Editor'], ['admin', 'Administrador']];
+  async function cargarUsuarios() {
+    let res;
+    try { res = await sb.from('perfiles').select('*').order('creado_en'); } catch (e) { res = { error: e }; }
+    if (res.error) { if (dlgU.open) usuCuerpo.innerHTML = `<p class="hoja-error">${esc(mensajeDeError(res.error, 'No se pudo traer la lista de usuarios.'))}</p>`; return; }
+    usuarios = res.data || [];
+    pintarSesion();
+    if (dlgU.open) pintarUsuarios();
+  }
+  function abrirUsuarios() {
+    usuCuerpo.innerHTML = '<p class="cargando"><span class="giro" aria-hidden="true"></span>Cargando…</p>';
+    if (!dlgU.open) { try { dlgU.showModal(); } catch (e) { dlgU.setAttribute('open', ''); } }
+    $('#usu-cerrar').focus();
+    cargarUsuarios();
+  }
+  function pintarUsuarios() {
+    const lista = [...usuarios].sort((a, b) => (a.rol === 'pendiente' ? 0 : 1) - (b.rol === 'pendiente' ? 0 : 1));
+    usuCuerpo.innerHTML = '<ul class="roles"><li><b>Lector</b>: ve precios y fórmulas; lo que cambia se queda solo en su cuenta.</li><li><b>Editor</b>: además corrige, crea y borra fórmulas, y guarda precios de hoy para todos.</li><li><b>Administrador</b>: además aprueba cuentas y cambia roles.</li><li><b>Pendiente</b>: no ve nada hasta que le des un rol.</li></ul>' +
+      '<ul class="usuarios">' + lista.map((u) => {
+        const quien = u.nombre || u.correo || 'Sin nombre';
+        return `<li class="usuario-fila${u.rol === 'pendiente' ? ' pendiente' : ''}"><div><b>${esc(quien)}${u.id === uid ? ' (tú)' : ''}</b><small>${esc(u.correo || '')} · desde el ${esc(fechaBonita(fechaDe(u.creado_en)))}</small></div>` +
+          `<select data-usuario="${esc(u.id)}" aria-label="Rol de ${esc(quien)}"${u.id === uid ? ' disabled title="No te puedes quitar tu propio rol de administrador"' : ''}>${ROLES.map(([v, t]) => `<option value="${v}"${u.rol === v ? ' selected' : ''}>${t}</option>`).join('')}</select></li>`;
+      }).join('') + '</ul>';
+  }
+  usuCuerpo.addEventListener('change', async (e) => {
+    const sel = e.target.closest('select[data-usuario]'); if (!sel) return;
+    const u = usuarios.find((x) => x.id === sel.dataset.usuario); if (!u) return;
+    const antes = u.rol, nuevo = sel.value;
+    sel.disabled = true;
+    let res;
+    try { res = await sb.rpc('cambiar_rol', { usuario: u.id, nuevo_rol: nuevo }); } catch (err) { res = { error: err }; }
+    if (res.error) {
+      sel.value = antes; sel.disabled = false;
+      toast(['P0001', 'P0002', '22023'].includes(res.error.code) ? res.error.message : mensajeDeError(res.error, 'No se pudo cambiar el rol. Vuelve a intentarlo.'));
+      return;
+    }
+    u.rol = (res.data && res.data.rol) || nuevo;
+    pintarUsuarios(); pintarSesion();
+    usuCuerpo.querySelector(`select[data-usuario="${u.id}"]`)?.focus();
+    toast(`${u.nombre || u.correo} ahora es ${NOMBRE_ROL[u.rol]}.${antes === 'pendiente' && u.rol !== 'pendiente' ? ' Ya puede entrar: que toque «Ya me dieron acceso».' : ''}`);
+  });
+  const cerrarUsuarios = () => { if (dlgU.open) dlgU.close(); };
+  $('#usu-cerrar').addEventListener('click', cerrarUsuarios);
+  dlgU.addEventListener('click', (e) => { if (e.target === dlgU) cerrarUsuarios(); });
+  dlgU.addEventListener('close', () => { if (toastEl.parentNode !== app) app.append(toastEl); });
+
+  // ---------- Cambios en vivo: lo que guardan los demás aparece sin recargar ----------
+  async function cambioRemoto(tabla, p) {
+    if (p.eventType === 'DELETE') { toast('Alguien eliminó un renglón directamente en la base de datos. Recarga la página para verlo.'); return; }
+    let fila = p.new;
+    if (!fila || fila.id == null) return;
+    // Si el aviso llegó sin alguna columna (puede pasar con valores muy grandes), se pide el renglón completo.
+    if ((tabla === 'materias' ? ['nombre', 'precio', 'version'] : ['nombre', 'rinde', 'ingredientes', 'libro', 'version']).some((c) => !(c in fila))) {
+      try { const { data } = await sb.from(tabla).select('*').eq('id', fila.id).maybeSingle(); if (!data) return; fila = data; } catch (e) { return; }
+    }
+    if (tabla === 'materias') {
+      const i = D.iMp.get(fila.id);
+      if (i === undefined || fila.version > D.verMp[i]) aplicarMateria(fila);
+      return;
+    }
+    const i = D.iPr.get(fila.id);
+    if (i !== undefined && !(fila.version > D.verPr[i])) return; // ya la tenemos (por ejemplo, la guardaste tú)
+    // Si usa una materia prima que todavía no conocemos, primero se baja.
+    const faltan = [...new Set([...comoLista(fila.ingredientes), ...comoLista(fila.libro && fila.libro.ingredientes)].map(([id]) => id).filter((id) => id != null && !D.iMp.has(Number(id))))];
+    if (faltan.length) {
+      try {
+        const { data } = await sb.from('materias').select('*').in('id', faltan);
+        for (const m of data || []) aplicarMateria(m);
+      } catch (e) { /* se ve completa al recargar */ }
+    }
+    const editandoLaMisma = hoja && i !== undefined && hoja.i === i && hoja.modo === 'editar' && !hoja.guardando;
+    aplicarFormula(fila);
+    if (editandoLaMisma && fila.actualizado_por !== ctx.usuario.email) toast(`${fila.actualizado_por || 'Otra persona'} acaba de guardar un cambio en esta fórmula. Si guardas la tuya, te aviso antes de reemplazar la suya.`);
+  }
+  try {
+    sb.channel('sanfon-cambios')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'formulas' }, (p) => { setTimeout(() => cambioRemoto('formulas', p), 0); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'materias' }, (p) => { setTimeout(() => cambioRemoto('materias', p), 0); })
+      .subscribe();
+  } catch (e) { /* sin cambios en vivo: se ven al recargar la página */ }
+
+  pintarSesion();
+  if (esAdmin) cargarUsuarios();
+  pintarLista();
+  recalcular();
+  mostrarVista();
+  if (ctx.aviso) toast(ctx.aviso);
+}
+</script>
+<script>
+// ---------- Entrar: la conexión con Supabase y las cuentas ----------
+(() => {
+  'use strict';
+  const cfg = window.SANFON_CONFIG || {};
+  const entrada = document.getElementById('entrada'), tarjeta = document.getElementById('entrada-tarjeta'), app = document.getElementById('app');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const url = String(cfg.supabaseUrl || '').trim().replace(/\/+$/, ''), llave = String(cfg.supabaseAnonKey || '').trim();
+  const aqui = () => location.origin + location.pathname;
+  let sb = null, arrancada = false, ocupado = false, fallo = false, correo = '';
+
+  // Lo que trae la dirección al volver de un enlace del correo (confirmar cuenta o cambiar contraseña).
+  const enUrl = new URLSearchParams(location.hash.slice(1));
+  let recuperando = enUrl.get('type') === 'recovery';
+  const errorEnlace = enUrl.get('error_description') || new URLSearchParams(location.search).get('error_description');
+
+  const aviso = (texto, bien) => (texto ? `<p class="entrada-msg ${bien ? 'bien' : 'mal'}" role="alert">${esc(texto)}</p>` : '');
+  const campo = (etq, nombre, tipo, auto, extra = '') => `<label class="campo">${etq}<input name="${nombre}" type="${tipo}" autocomplete="${auto}" ${extra}></label>`;
+  function pantalla(modo, texto = '', bien = false, enfocar = false) {
+    let h = '';
+    if (modo === 'cargando') h = `<p class="cargando"><span class="giro" aria-hidden="true"></span>${esc(texto || 'Cargando…')}</p>`;
+    else if (modo === 'config') h = `<h2>Falta conectar la base de datos</h2>${aviso(texto)}<p class="ayuda">Abre el archivo <code>config.js</code> y pega la dirección («Project URL») y la llave pública («anon» o «publishable») de tu proyecto de Supabase. Los pasos están en <code>GUIA.md</code>.</p>`;
+    else if (modo === 'entrar') h = `<h2>Entrar</h2>${aviso(texto, bien)}<form id="f-entrar" novalidate>${campo('Correo', 'correo', 'email', 'username', `required value="${esc(correo)}"`)}${campo('Contraseña', 'clave', 'password', 'current-password', 'required')}<button class="boton" type="submit">Entrar</button></form>` +
+      '<div class="entrada-ligas"><button type="button" class="enlace" data-ir="recuperar">Olvidé mi contraseña</button><button type="button" class="enlace" data-ir="registro">Crear una cuenta</button></div>';
+    else if (modo === 'registro') h = `<h2>Crear una cuenta</h2>${aviso(texto, bien)}<form id="f-registro" novalidate>${campo('Tu nombre', 'nombre', 'text', 'name', 'required maxlength="80"')}${campo('Correo', 'correo', 'email', 'username', `required value="${esc(correo)}"`)}${campo('Contraseña (mínimo 8 caracteres)', 'clave', 'password', 'new-password', 'required minlength="8"')}<button class="boton" type="submit">Crear cuenta</button></form>` +
+      '<p class="chico">Un administrador tiene que aprobar tu cuenta antes de que puedas ver la calculadora.</p><div class="entrada-ligas"><button type="button" class="enlace" data-ir="entrar">Ya tengo cuenta</button></div>';
+    else if (modo === 'recuperar') h = `<h2>Recuperar tu contraseña</h2>${aviso(texto, bien)}<p class="ayuda">Escribe tu correo y te mandamos un enlace para poner una contraseña nueva.</p><form id="f-recuperar" novalidate>${campo('Correo', 'correo', 'email', 'username', `required value="${esc(correo)}"`)}<button class="boton" type="submit">Mandarme el enlace</button></form>` +
+      '<div class="entrada-ligas"><button type="button" class="enlace" data-ir="entrar">Regresar</button></div>';
+    else if (modo === 'nueva-clave') h = `<h2>Tu contraseña nueva</h2>${aviso(texto, bien)}<form id="f-nueva-clave" novalidate>${campo('Contraseña nueva (mínimo 8 caracteres)', 'clave', 'password', 'new-password', 'required minlength="8"')}${campo('Escríbela otra vez', 'clave2', 'password', 'new-password', 'required minlength="8"')}<button class="boton" type="submit">Guardar contraseña</button></form>` +
+      '<div class="entrada-ligas"><button type="button" class="enlace" data-ir="salir">Cancelar</button></div>';
+    else if (modo === 'pendiente') h = `<h2>Tu cuenta está en espera</h2>${aviso(texto, bien)}<p class="ayuda">Tu cuenta${correo ? ` (<b>${esc(correo)}</b>)` : ''} ya quedó registrada, pero un administrador tiene que darte acceso. Avísale, y cuando te diga que ya, toca el botón.</p>` +
+      '<div class="pie-botones"><button type="button" class="boton" data-ir="revisar">Ya me dieron acceso</button><button type="button" class="boton-claro" data-ir="salir">Salir</button></div>';
+    else if (modo === 'error') h = `<h2>No se pudo abrir la calculadora</h2>${aviso(texto)}<div class="pie-botones"><button type="button" class="boton" data-ir="revisar">Volver a intentar</button><button type="button" class="boton-claro" data-ir="salir">Salir</button></div>`;
+    tarjeta.innerHTML = h;
+    tarjeta.dataset.modo = modo;
+    if (enfocar) { const vacio = [...tarjeta.querySelectorAll('input')].find((x) => !x.value); (vacio || tarjeta.querySelector('button'))?.focus(); }
+  }
+
+  // Trae todos los renglones de una tabla, de mil en mil (la base no da más de mil por vez).
+  async function todas(tabla) {
+    const filas = [];
+    for (let desde = 0; ; desde += 1000) {
+      const { data, error } = await sb.from(tabla).select('*').order('id').range(desde, desde + 999);
+      if (error) throw error;
+      filas.push(...data);
+      if (data.length < 1000) return filas;
+    }
+  }
+
+  async function entrarCon(sesion, avisoApp = '') {
+    if (arrancada || ocupado) return;
+    if (fallo) { location.reload(); return; }
+    ocupado = true;
+    pantalla('cargando', 'Abriendo la calculadora…');
+    correo = sesion.user.email || correo;
+    try {
+      const { data: perfil, error } = await sb.from('perfiles').select('*').eq('id', sesion.user.id).maybeSingle();
+      if (error) throw error;
+      if (!perfil || !['lector', 'editor', 'admin'].includes(perfil.rol)) { ocupado = false; pantalla('pendiente', texto(perfil)); return; }
+      const [materias, formulas, escenario] = await Promise.all([
+        todas('materias'), todas('formulas'),
+        sb.from('escenarios').select('datos, actualizado_en').eq('usuario', sesion.user.id).maybeSingle(),
+      ]);
+      if (escenario.error) throw escenario.error;
+      arrancada = true;
+      entrada.hidden = true; app.hidden = false;
+      try {
+        iniciarApp({ sb, usuario: sesion.user, perfil, materias, formulas, escenario: escenario.data, aviso: avisoApp });
+      } catch (e) {
+        console.error('Error al abrir la calculadora', e);
+        fallo = true; arrancada = false;
+        app.hidden = true; entrada.hidden = false;
+        throw new Error('interno');
+      }
+    } catch (e) {
+      pantalla('error', e && e.message === 'interno' ? 'Algo falló al abrir la calculadora. Toca «Volver a intentar»; si sigue igual, avísale a quien la administra.' : mensajeDeError(e, 'No se pudieron bajar los datos. Revisa tu internet y vuelve a intentarlo.'));
+    } finally {
+      ocupado = false;
+    }
+    function texto(p) { return p ? '' : 'Tu cuenta no tiene perfil todavía. Pídele a un administrador que corra otra vez 01-esquema.sql.'; }
+  }
+
+  async function salir() {
+    try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* igual se recarga */ }
+    location.replace(aqui());
+  }
+
+  function alCambiarSesion(evento, sesion) {
+    if (evento === 'PASSWORD_RECOVERY') recuperando = true;
+    if (recuperando) {
+      if (sesion) { if (tarjeta.dataset.modo !== 'nueva-clave') pantalla('nueva-clave', '', false, true); }
+      else if (evento !== 'SIGNED_OUT') pantalla('entrar', 'El enlace para cambiar la contraseña ya venció o ya se usó. Pide otro con «Olvidé mi contraseña».');
+      return;
+    }
+    if (!sesion) {
+      if (arrancada) { location.reload(); return; }
+      if (!ocupado) pantalla('entrar', errorEnlace ? (/expired|invalid/i.test(errorEnlace) ? 'El enlace del correo ya venció o ya se usó. Si era para cambiar tu contraseña, pide otro.' : 'No se pudo usar el enlace del correo. Vuelve a intentarlo.') : '');
+      return;
+    }
+    if (evento === 'INITIAL_SESSION' || evento === 'SIGNED_IN') entrarCon(sesion);
+  }
+
+  tarjeta.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-ir]'); if (!b || ocupado) return;
+    const ir = b.dataset.ir;
+    if (ir === 'salir') { salir(); return; }
+    if (ir === 'revisar') {
+      if (fallo) { location.reload(); return; }
+      const { data } = await sb.auth.getSession();
+      if (data.session) entrarCon(data.session); else pantalla('entrar');
+      return;
+    }
+    const c = tarjeta.querySelector('input[name="correo"]'); if (c && c.value.trim()) correo = c.value.trim();
+    pantalla(ir, '', false, true);
+  });
+
+  tarjeta.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (ocupado) return;
+    const f = e.target, v = (n) => (f.elements[n] ? f.elements[n].value : '');
+    const boton = f.querySelector('button[type="submit"]');
+    const mail = v('correo').trim().toLowerCase();
+    if (mail) correo = mail;
+    const ocupar = (txt) => { ocupado = true; boton.disabled = true; boton.textContent = txt; };
+    try {
+      if (f.id === 'f-entrar') {
+        if (!mail || !v('clave')) { pantalla('entrar', 'Escribe tu correo y tu contraseña.', false, true); return; }
+        ocupar('Entrando…');
+        const { error } = await sb.auth.signInWithPassword({ email: mail, password: v('clave') });
+        ocupado = false;
+        if (error) pantalla('entrar', mensajeDeError(error, 'No se pudo entrar. Vuelve a intentarlo.'), false, true);
+        // Si entró, el aviso de sesión nueva abre la calculadora.
+      } else if (f.id === 'f-registro') {
+        const nombre = v('nombre').trim(), clave = v('clave');
+        if (!nombre || !mail) { pantalla('registro', 'Escribe tu nombre y tu correo.', false, true); return; }
+        if (clave.length < 8) { pantalla('registro', 'La contraseña debe tener al menos 8 caracteres.', false, true); return; }
+        ocupar('Creando la cuenta…');
+        const { data, error } = await sb.auth.signUp({ email: mail, password: clave, options: { data: { nombre }, emailRedirectTo: aqui() } });
+        ocupado = false;
+        if (error) { pantalla('registro', mensajeDeError(error, 'No se pudo crear la cuenta. Vuelve a intentarlo.'), false, true); return; }
+        if (data.session) return; // sin confirmación por correo: ya entró
+        if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { pantalla('entrar', 'Ya hay una cuenta con ese correo. Entra con ella o recupera tu contraseña.', false, true); return; }
+        pantalla('entrar', `Listo. Te mandamos un correo a ${mail}: ábrelo y toca el enlace para confirmar tu cuenta (revisa también «spam»). Después entra aquí.`, true);
+      } else if (f.id === 'f-recuperar') {
+        if (!mail) { pantalla('recuperar', 'Escribe tu correo.', false, true); return; }
+        ocupar('Mandando…');
+        const { error } = await sb.auth.resetPasswordForEmail(mail, { redirectTo: aqui() });
+        ocupado = false;
+        if (error) { pantalla('recuperar', mensajeDeError(error, 'No se pudo mandar el correo. Vuelve a intentarlo.'), false, true); return; }
+        pantalla('entrar', `Si hay una cuenta con ${mail}, te llegará un correo con un enlace para poner una contraseña nueva. Revisa también «spam».`, true);
+      } else if (f.id === 'f-nueva-clave') {
+        const clave = v('clave');
+        if (clave.length < 8) { pantalla('nueva-clave', 'La contraseña debe tener al menos 8 caracteres.', false, true); return; }
+        if (clave !== v('clave2')) { pantalla('nueva-clave', 'Las dos contraseñas no son iguales.', false, true); return; }
+        ocupar('Guardando…');
+        const { error } = await sb.auth.updateUser({ password: clave });
+        ocupado = false;
+        if (error) { pantalla('nueva-clave', mensajeDeError(error, 'No se pudo cambiar la contraseña. Vuelve a intentarlo.'), false, true); return; }
+        recuperando = false;
+        history.replaceState(null, '', aqui());
+        const { data } = await sb.auth.getSession();
+        if (data.session) entrarCon(data.session, 'Listo: tu contraseña quedó cambiada.');
+        else pantalla('entrar', 'Listo: tu contraseña quedó cambiada. Entra con ella.', true, true);
+      }
+    } catch (err) {
+      ocupado = false;
+      pantalla(tarjeta.dataset.modo || 'entrar', mensajeDeError(err, 'Algo salió mal. Vuelve a intentarlo.'), false, true);
+    }
+  });
+
+  // ---------- Arranque ----------
+  const configurado = /^https?:\/\/\S+$/.test(url) && llave.length > 20;
+  if (!configurado) { pantalla('config'); return; }
+  // La llave secreta da acceso a todo, sin reglas: nunca debe ir en una página.
+  let secreta = /^sb_secret_/.test(llave);
+  try { secreta = secreta || JSON.parse(atob(llave.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role === 'service_role'; } catch (e) { /* no es un JWT: está bien */ }
+  if (secreta) { pantalla('config', 'En config.js pegaste la llave SECRETA (service_role). Esa nunca va en la página: con ella cualquiera podría ver y borrar todo. Bórrala de ahí y pega la llave pública («anon» o «publishable»).'); return; }
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') { pantalla('config', 'No se cargó vendor/supabase.js. Sube también la carpeta «vendor» junto con index.html y config.js.'); return; }
+  sb = window.supabase.createClient(url, llave, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
+  // Supabase recomienda no llamar a la base dentro de este aviso; por eso se atiende un instante después.
+  sb.auth.onAuthStateChange((evento, sesion) => { setTimeout(() => alCambiarSesion(evento, sesion), 0); });
+})();
+</script>
+
+</body>
+</html>
